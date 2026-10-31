@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
-const { mapViewStore, useMapView } = jiti('./src/composables/useMapView.ts');
+const { mapViewStore, useMapView } = await jiti.import('../src/composables/useMapView.ts');
 const { filterPanelStore, useFilterPanel } = jiti(
   './src/composables/useFilterPanel.ts'
 );
@@ -15,7 +15,7 @@ const {
   driveSetupModalStore,
   commandPaletteModalStore,
   exportModalStore,
-} = jiti('./src/composables/useModals.ts');
+} = await jiti.import('../src/composables/useModals.ts');
 
 test('useMapView - manages map instance reactively', () => {
   const { mapView, setMapView, invalidateSize, fitBounds } = useMapView();

@@ -1,28 +1,28 @@
-import assert from 'node:assert';
-import { test } from 'node:test';
 import 'fake-indexeddb/auto';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 globalThis.localStorage = globalThis.localStorage || {
   getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
+  setItem: () => { },
+  removeItem: () => { },
 };
 
 globalThis.window = globalThis.window || {
-  dispatchEvent: () => {},
+  dispatchEvent: () => { },
 };
 
 globalThis.URL = globalThis.URL || {};
 globalThis.URL.createObjectURL = () => 'blob:test/thumbnail-blob-url';
-globalThis.URL.revokeObjectURL = () => {};
+globalThis.URL.revokeObjectURL = () => { };
 
 const jiti = createJiti(process.cwd());
-const EventBrowserModule = jiti('./src/composables/useEventBrowser.ts');
+const EventBrowserModule = await jiti.import('../src/composables/useEventBrowser.ts');
 const EventBrowser = EventBrowserModule.EventBrowser || EventBrowserModule.default;
 
 test('EventBrowser - preserves existing thumbnailUrl (e.g. from B2) during loadEvents', async () => {
-  const browser = new EventBrowser(null, () => {});
+  const browser = new EventBrowser(null, () => { });
 
   const b2Event = {
     name: '2026-10-10_12-00-00',
@@ -37,7 +37,7 @@ test('EventBrowser - preserves existing thumbnailUrl (e.g. from B2) during loadE
 });
 
 test('EventBrowser - caches generated blob URLs in thumbnailCache', async () => {
-  const browser = new EventBrowser(null, () => {});
+  const browser = new EventBrowser(null, () => { });
 
   let createCalls = 0;
   globalThis.URL.createObjectURL = () => {
@@ -64,7 +64,7 @@ test('EventBrowser - caches generated blob URLs in thumbnailCache', async () => 
 });
 
 test('EventBrowser - loadEvents pre-resolves local thumbnail files for native lazy loading', async () => {
-  const browser = new EventBrowser(null, () => {});
+  const browser = new EventBrowser(null, () => { });
 
   globalThis.URL.createObjectURL = () => 'blob:test/thumbnail-blob-url';
 

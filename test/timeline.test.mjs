@@ -1,10 +1,10 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
-const { timelineStore, useTimeline } = jiti('./src/composables/useTimeline.ts');
-const { useClipMarking } = jiti('./src/composables/useClipMarking.ts');
+const { timelineStore, useTimeline } = await jiti.import('../src/composables/useTimeline.ts');
+const { useClipMarking } = await jiti.import('../src/composables/useClipMarking.ts');
 
 test('timelineStore - initial state and duration setting', () => {
   timelineStore.reset();

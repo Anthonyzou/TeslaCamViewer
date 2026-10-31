@@ -1,12 +1,12 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
-import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
+import 'fake-indexeddb/auto';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
-const { FolderManager } = jiti('./src/composables/useFolderManager.ts');
-const FolderParserModule = jiti('./src/composables/useFolderParser.ts');
+const { FolderManager } = await jiti.import('../src/composables/useFolderManager.ts');
+const FolderParserModule = await jiti.import('../src/composables/useFolderParser.ts');
 const FolderParser = FolderParserModule.FolderParser || FolderParserModule.default;
 
 test('FolderManager & FolderParser - DB schema upgrade initializes both drives and folderHandles stores', async () => {

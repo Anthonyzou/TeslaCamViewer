@@ -1,12 +1,12 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
 const { FolderManager, folderManager } = jiti(
   './src/composables/useFolderManager.ts'
 );
-const { useDrives } = jiti('./src/composables/useDrives.ts');
+const { useDrives } = await jiti.import('../src/composables/useDrives.ts');
 
 test('FolderManager - retains events from both local drive and B2, and switches cleanly', () => {
   const fm = new FolderManager();
@@ -125,7 +125,7 @@ test('useDrives - reacts to drive changes and communicates with folderManager', 
 
 test('FolderManager - addOrUpdateB2Drive manages B2 cloud drive natively', async () => {
   const fm = new FolderManager();
-  fm.saveDrive = async () => {}; // mock persistence
+  fm.saveDrive = async () => { }; // mock persistence
 
   assert.strictEqual(fm.isB2Drive('b2'), false);
 

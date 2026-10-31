@@ -1,13 +1,13 @@
+import { createJiti } from 'jiti';
 import assert from 'node:assert';
 import http from 'node:http';
 import { after, test } from 'node:test';
-import { createJiti } from 'jiti';
 
 const jiti = createJiti(process.cwd());
 const { formatBytes, formatRate, bytesPerSecond } = jiti(
   './src/utils/networkTraffic.ts'
 );
-const { trackOutboundAgent, getTrafficSnapshot } = jiti('./server/networkTraffic.ts');
+const { trackOutboundAgent, getTrafficSnapshot } = await jiti.import('../server/networkTraffic.ts');
 
 test('formatBytes - scales through units with one decimal under 100', () => {
   assert.strictEqual(formatBytes(0), '0 B');

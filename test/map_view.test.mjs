@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 // Minimal mock for Leaflet execution in Node.js test environment
 if (typeof globalThis.window === 'undefined') {
@@ -13,8 +13,8 @@ if (typeof globalThis.window === 'undefined') {
     screen: {},
     requestAnimationFrame: (cb) => setTimeout(cb, 0),
     cancelAnimationFrame: (id) => clearTimeout(id),
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    addEventListener: () => { },
+    removeEventListener: () => { },
     document: doc,
     navigator: globalThis.navigator || { userAgent: 'node', onLine: true },
   };
@@ -22,11 +22,11 @@ if (typeof globalThis.window === 'undefined') {
 }
 
 const jiti = createJiti(process.cwd());
-const { MapView } = jiti('./src/composables/mapEngine.ts');
+const { MapView } = await jiti.import('../src/composables/mapEngine.ts');
 
 test('MapView - hasValidGPS properly validates coordinates', () => {
   const container = {};
-  const mapView = new MapView(container, () => {});
+  const mapView = new MapView(container, () => { });
 
   assert.strictEqual(mapView.hasValidGPS(null), false);
   assert.strictEqual(mapView.hasValidGPS({}), false);
@@ -50,7 +50,7 @@ test('MapView - hasValidGPS properly validates coordinates', () => {
 
 test('MapView - getIconForType returns correct SVG colors for event types', () => {
   const container = {};
-  const mapView = new MapView(container, () => {});
+  const mapView = new MapView(container, () => { });
 
   const savedIcon = mapView.getIconForType('SavedClips');
   assert.ok(savedIcon.options.html.includes('#2196f3'));
@@ -64,7 +64,7 @@ test('MapView - getIconForType returns correct SVG colors for event types', () =
 
 test('MapView - createPopupContent creates formatted popup HTML', () => {
   const container = {};
-  const mapView = new MapView(container, () => {});
+  const mapView = new MapView(container, () => { });
 
   const mockEvent = {
     name: '2026-10-10_12-00-00',

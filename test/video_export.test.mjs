@@ -1,22 +1,22 @@
+import { createJiti } from 'jiti';
+import { BufferTarget, Mp4OutputFormat, Output, StreamTarget } from 'mediabunny';
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { createJiti } from 'jiti';
 
 globalThis.localStorage = globalThis.localStorage || {
   getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
+  setItem: () => { },
+  removeItem: () => { },
 };
 
 const jiti = createJiti(process.cwd());
-const { VideoExport } = jiti('./src/composables/useVideoExport.ts');
-const { Output, Mp4OutputFormat, BufferTarget, StreamTarget } = jiti('mediabunny');
+const { VideoExport } = await jiti.import('../src/composables/useVideoExport.ts');
 
 test('VideoExport - initializes properly and manages export state', () => {
   const mockPlayer = {
     currentEvent: null,
     videos: {},
-    pause: () => {},
+    pause: () => { },
   };
 
   const exporter = new VideoExport(mockPlayer);
@@ -129,7 +129,7 @@ test('VideoExport - cancels active worker on cancelExport', async () => {
   const mockPlayer = {
     currentEvent: null,
     videos: {},
-    pause: () => {},
+    pause: () => { },
   };
 
   const exporter = new VideoExport(mockPlayer);

@@ -1,15 +1,15 @@
+import { createJiti } from 'jiti';
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { createJiti } from 'jiti';
 
 globalThis.localStorage = globalThis.localStorage || {
   getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
+  setItem: () => { },
+  removeItem: () => { },
 };
 
 const jiti = createJiti(process.cwd());
-const { useI18n, i18n } = jiti('./src/composables/useI18n.ts');
+const { useI18n, i18n } = await jiti.import('../src/composables/useI18n.ts');
 
 test('useI18n - provides translations and reactive locale state', async () => {
   // Ensure english and german messages are preloaded in mock

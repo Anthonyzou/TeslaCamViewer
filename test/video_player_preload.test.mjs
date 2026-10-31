@@ -1,9 +1,9 @@
-import { test } from 'node:test';
-import assert from 'node:assert';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
-const { VideoPlayer } = jiti('./src/composables/useVideoPlayer.ts');
+const { VideoPlayer } = await jiti.import('../src/composables/useVideoPlayer.ts');
 
 function createMockVideoElement() {
   let _src = '';
@@ -18,13 +18,13 @@ function createMockVideoElement() {
         setTimeout(() => this.onloadedmetadata(), 0);
       }
     },
-    load: () => {},
+    load: () => { },
     getAttribute(name) {
       if (name === 'src') return _src;
       return null;
     },
-    pause: () => {},
-    play: async () => {},
+    pause: () => { },
+    play: async () => { },
     style: { visibility: 'hidden', opacity: '0', display: 'block' },
     onloadedmetadata: null,
     onerror: null,
@@ -518,8 +518,8 @@ test('VideoPlayer - a seek within the current clip still requests the next clip 
   };
   const videoEl = createMockVideoElement();
   videoEl.duration = 60;
-  videoEl.addEventListener = () => {};
-  videoEl.removeEventListener = () => {};
+  videoEl.addEventListener = () => { };
+  videoEl.removeEventListener = () => { };
   player.banks = {
     a: { front: videoEl, back: null, left_repeater: null, right_repeater: null, left_pillar: null, right_pillar: null },
     b: { front: createMockVideoElement(), back: null, left_repeater: null, right_repeater: null, left_pillar: null, right_pillar: null },

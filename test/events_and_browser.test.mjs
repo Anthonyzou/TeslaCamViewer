@@ -1,21 +1,21 @@
-import assert from 'node:assert';
-import { test } from 'node:test';
 import 'fake-indexeddb/auto';
 import { createJiti } from 'jiti';
+import assert from 'node:assert';
+import { test } from 'node:test';
 
 globalThis.localStorage = globalThis.localStorage || {
   getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
+  setItem: () => { },
+  removeItem: () => { },
 };
 
 const jiti = createJiti(process.cwd());
-const { useEvents, setEventsState } = jiti('./src/composables/useEvents.ts');
+const { useEvents, setEventsState } = await jiti.import('../src/composables/useEvents.ts');
 const {
   EventBrowser,
   computeRecordingHealth,
   getTimeRangeFromClips,
-} = jiti('./src/composables/useEventBrowser.ts');
+} = await jiti.import('../src/composables/useEventBrowser.ts');
 
 test('useEvents - updates shared state and computes counts and statistics reactively', () => {
   const events = useEvents();
@@ -185,10 +185,10 @@ test('EventBrowser - isVueManaged prevents destructive render from wiping contai
       innerHTMLValue = val;
     },
     querySelectorAll: () => [],
-    appendChild: () => {},
+    appendChild: () => { },
   };
 
-  const browser = new EventBrowser(container, () => {});
+  const browser = new EventBrowser(container, () => { });
   browser.isVueManaged = true;
 
   await browser.loadEvents([

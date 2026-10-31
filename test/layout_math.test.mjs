@@ -1,13 +1,13 @@
+import { createJiti } from "jiti";
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { createJiti } from 'jiti';
+const jiti = createJiti(import.meta.url);
 
-const jiti = createJiti(process.cwd());
 const {
   calculateDrawParams,
   calculateContainSize,
   calculateExportConfig,
-} = jiti('./src/layout/layoutMath.ts');
+} = await jiti.import('../src/layout/layoutMath.ts');
 
 test('calculateDrawParams - handles uncropped fill correctly', () => {
   const video = { videoWidth: 1280, videoHeight: 960 };

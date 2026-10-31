@@ -1,6 +1,6 @@
+import { createJiti } from 'jiti';
 import assert from 'node:assert';
 import { test } from 'node:test';
-import { createJiti } from 'jiti';
 
 const jiti = createJiti(process.cwd());
 const {
@@ -12,7 +12,7 @@ const {
   formatGapDuration,
   detectGaps,
   formatReason,
-} = jiti('./src/utils/teslaCamFormat.ts');
+} = await jiti.import('../src/utils/teslaCamFormat.ts');
 
 test('parseClipFilename - correctly extracts timestamp and camera angle', () => {
   const front = parseClipFilename('2026-10-10_08-30-00-front.mp4');
