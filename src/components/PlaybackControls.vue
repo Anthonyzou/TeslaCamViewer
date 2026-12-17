@@ -10,16 +10,6 @@
         <Pause class="pause-icon" :size="24" :style="{ display: isPlaying ? '' : 'none' }" aria-hidden="true" />
       </button>
 
-      <button id="prevClipBtn" class="control-btn" :disabled="!hasEvent" :title="t('controls.previousClip')"
-        @click="emit('prevClip')">
-        <SkipBack :size="24" />
-      </button>
-
-      <button id="nextClipBtn" class="control-btn" :disabled="!hasEvent" :title="t('controls.nextClip')"
-        @click="emit('nextClip')">
-        <SkipForward :size="24" />
-      </button>
-
       <div class="speed-control layout-control">
         <button id="speedBtn" class="control-btn layout-btn" :class="{ active: isSpeedMenuOpen }" :disabled="!hasEvent"
           :title="t('controls.speed')" :aria-expanded="isSpeedMenuOpen" aria-haspopup="true"
@@ -42,8 +32,8 @@
         </div>
       </div>
 
-      <button id="loopBtn" class="control-btn" :class="{ active: isLooping }" :disabled="!hasEvent" title="Toggle Loop"
-        @click="emit('toggleLoop')">
+      <button id="loopBtn" type="button" class="control-btn" :class="{ active: isLooping }" :disabled="!hasEvent"
+        :aria-pressed="isLooping" title="Toggle Loop" @click="emit('toggleLoop')">
         <Repeat :size="20" />
       </button>
       <input type="checkbox" id="loopCheckbox" class="hidden" :checked="isLooping" />
@@ -203,8 +193,6 @@ import {
   Repeat,
   RotateCcw,
   Rows2,
-  SkipBack,
-  SkipForward,
   SquareSplitHorizontal,
   Video,
   X
@@ -245,8 +233,6 @@ const syncSourceLabel = computed<string>(
 
 const emit = defineEmits<{
   (e: 'togglePlay'): void;
-  (e: 'prevClip'): void;
-  (e: 'nextClip'): void;
   (e: 'changeSpeed', speed: string): void;
   (e: 'toggleLoop'): void;
   (e: 'markIn'): void;
@@ -408,11 +394,13 @@ function onExportVideoClick(): void {
   @apply flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--bg-tertiary) text-(--text-secondary) transition-all duration-200;
 }
 
-.control-btn:hover:not(:disabled) {
-  @apply border-(--accent) bg-(--bg-elevated) text-(--accent);
-  /* Removed box-shadow blur — 15px blur repaint was saturating main thread
-     * during rapid mouse movement and starving video decode. Border-color
-     * change reads visually nearly identical and is essentially free. */
+@media (hover: hover) {
+  .control-btn:hover:not(:disabled) {
+    @apply border-(--accent) bg-(--bg-elevated) text-(--accent);
+    /* Removed box-shadow blur — 15px blur repaint was saturating main thread
+       * during rapid mouse movement and starving video decode. Border-color
+       * change reads visually nearly identical and is essentially free. */
+  }
 }
 
 .control-btn:active:not(:disabled) {
@@ -443,9 +431,11 @@ function onExportVideoClick(): void {
   @apply size-8 border-none bg-transparent;
 }
 
-.control-group .control-btn:hover:not(:disabled) {
-  @apply bg-(--bg-elevated);
-  box-shadow: none;
+@media (hover: hover) {
+  .control-group .control-btn:hover:not(:disabled) {
+    @apply bg-(--bg-elevated);
+    box-shadow: none;
+  }
 }
 
 .control-group-playback {
@@ -719,6 +709,12 @@ function onExportVideoClick(): void {
   @apply max-w-32 truncate font-(family-name:--font-ui) text-[0.75rem] font-medium;
 }
 
+/* Speed value is the primary readout, so render it larger than the
+   layout/camera labels that share this button style. */
+.speed-control .layout-btn-label {
+  @apply text-[0.95rem] font-semibold tabular-nums;
+}
+
 .layout-btn-chevron {
   @apply opacity-60;
 }
@@ -835,7 +831,7 @@ function onExportVideoClick(): void {
   }
 
   .speed-control .layout-btn-label {
-    @apply block max-w-none text-[0.7rem];
+    @apply block max-w-none text-[0.85rem] font-semibold tabular-nums;
   }
 
   .layout-btn-chevron {

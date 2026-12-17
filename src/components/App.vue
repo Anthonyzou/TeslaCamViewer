@@ -45,7 +45,7 @@
 
           <PlaybackControls :hasEvent="hasEvent" :isPlaying="isPlaying" :speed="speed" :isLooping="isLooping"
             :syncSource="syncSource" :layout="layout" :focusCamera="focusCamera" @togglePlay="togglePlay"
-            @prevClip="prevClip" @nextClip="nextClip" @changeSpeed="changeSpeed" @toggleLoop="toggleLoop"
+            @changeSpeed="changeSpeed" @toggleLoop="toggleLoop"
             @markIn="markIn" @markOut="markOut" @clearMarks="clearMarks" @exportVideo="exportVideo"
             @captureScreenshot="captureScreenshot" @changeLayout="changeLayout" @changeFocusCamera="changeFocusCamera"
             @resetLayout="resetLayout" @frameBack="frameBack" @frameForward="frameForward" @prevEvent="prevEvent"

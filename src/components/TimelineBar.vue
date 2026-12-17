@@ -188,9 +188,10 @@ onUnmounted(() => {
   /* Disable left transition while dragging */
 }
 
-/* Current time badge floating inside the scrub area, above the scrubber */
+/* Current time badge floating above (on top of) the scrubber */
 .timeline-time-indicator {
-  @apply pointer-events-none absolute top-0.5 z-20 min-w-13 rounded-md border border-(--border-accent) bg-(--bg-elevated) px-1.5 py-0.5 text-center font-mono text-[0.7rem] font-semibold whitespace-nowrap text-(--accent);
+  @apply pointer-events-none absolute z-20 min-w-13 rounded-md border border-(--border-accent) bg-(--bg-elevated) px-1.5 py-0.5 text-center font-mono text-[0.7rem] font-semibold whitespace-nowrap text-(--accent);
+  bottom: calc(100% + 6px);
   transform: translateX(-50%);
   box-shadow: var(--shadow-sm);
 }
