@@ -8,6 +8,23 @@ const clipMarkers: Ref<number[]> = ref([]);
 const sentryMarker: Ref<number | null> = ref(null);
 const gapMarkers: Ref<unknown[]> = ref([]);
 
+/**
+ * Format a playback position in seconds as `m:ss`, or `h:mm:ss` once the
+ * value reaches an hour. Invalid/negative input renders as `0:00`.
+ */
+export function formatPlaybackTime(seconds: number): string {
+  const safe =
+    Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const secs = String(safe % 60).padStart(2, '0');
+
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${secs}`;
+  }
+  return `${minutes}:${secs}`;
+}
+
 const progressPercent: ComputedRef<number> = computed(() => {
   if (totalDuration.value <= 0) return 0;
   const pct = (currentTime.value / totalDuration.value) * 100;

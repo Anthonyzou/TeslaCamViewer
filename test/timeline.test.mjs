@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { test } from 'node:test';
 
 const jiti = createJiti(process.cwd());
-const { timelineStore, useTimeline } = await jiti.import('../src/composables/useTimeline.ts');
+const { timelineStore, useTimeline, formatPlaybackTime } = await jiti.import('../src/composables/useTimeline.ts');
 const { useClipMarking } = await jiti.import('../src/composables/useClipMarking.ts');
 
 test('timelineStore - initial state and duration setting', () => {
@@ -131,4 +131,19 @@ test('useClipMarking - shares reactive state across consumers', () => {
   clipMarkingA.clearMarks();
   assert.strictEqual(clipMarkingB.inPoint.value, null);
   assert.strictEqual(clipMarkingB.outPoint.value, null);
+});
+
+test('formatPlaybackTime - formats seconds as m:ss and hours as h:mm:ss', () => {
+  assert.strictEqual(formatPlaybackTime(0), '0:00');
+  assert.strictEqual(formatPlaybackTime(9), '0:09');
+  assert.strictEqual(formatPlaybackTime(65), '1:05');
+  assert.strictEqual(formatPlaybackTime(600), '10:00');
+  assert.strictEqual(formatPlaybackTime(3600), '1:00:00');
+  assert.strictEqual(formatPlaybackTime(3725), '1:02:05');
+});
+
+test('formatPlaybackTime - clamps invalid input to zero', () => {
+  assert.strictEqual(formatPlaybackTime(-5), '0:00');
+  assert.strictEqual(formatPlaybackTime(Number.NaN), '0:00');
+  assert.strictEqual(formatPlaybackTime(Number.POSITIVE_INFINITY), '0:00');
 });

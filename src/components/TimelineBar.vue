@@ -8,6 +8,21 @@
         <div id="timelineScrubber" class="timeline-scrubber" :class="{ dragging: isDragging }"
           :style="{ left: `${progressPercent}%` }"></div>
 
+        <!-- Current playback time, following the scrubber -->
+        <div v-if="totalDuration > 0" id="timelineTimeIndicator" class="
+          timeline-time-indicator
+        "
+          :style="timeIndicatorStyle">
+          {{ currentTimeLabel }}
+        </div>
+
+        <!-- Total duration anchored to the end of the scrub area -->
+        <div v-if="totalDuration > 0" id="timelineDuration" class="
+          timeline-duration
+        ">
+          {{ durationLabel }}
+        </div>
+
         <div id="timelineClips" class="timeline-clips">
           <!-- Clip Boundary Markers -->
           <div v-for="(pct, idx) in clipMarkers" :key="'clip-' + idx" class="
@@ -35,9 +50,9 @@
 </template>
 
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useClipMarking } from '../composables/useClipMarking';
-import { useTimeline } from '../composables/useTimeline';
+import { formatPlaybackTime, useTimeline } from '../composables/useTimeline';
 import { videoPlayer } from '../composables/useVideoPlayer';
 
 defineProps<{
@@ -47,6 +62,7 @@ defineProps<{
 const timelineEl = ref<HTMLElement | null>(null);
 
 const {
+  currentTime,
   totalDuration,
   isDragging,
   clipMarkers,
@@ -54,6 +70,15 @@ const {
   progressPercent,
   seekToPercent,
 } = useTimeline();
+
+const currentTimeLabel = computed(() => formatPlaybackTime(currentTime.value));
+const durationLabel = computed(() => formatPlaybackTime(totalDuration.value));
+
+// Keep the floating label centered on the scrubber without letting it spill
+// past either end of the timeline.
+const timeIndicatorStyle = computed(() => ({
+  left: `clamp(1.75rem, ${progressPercent.value}%, calc(100% - 1.75rem))`,
+}));
 
 const { inPoint, outPoint } = useClipMarking(
   () => videoPlayer,
@@ -181,6 +206,20 @@ onUnmounted(() => {
     transform 0.1s ease,
     box-shadow 0.2s ease;
   /* Disable left transition while dragging */
+}
+
+/* Current time badge floating above the scrubber */
+.timeline-time-indicator {
+  @apply pointer-events-none absolute z-20 min-w-13 rounded-md border border-(--border-accent) bg-(--bg-elevated) px-1.5 py-0.5 text-center font-mono text-[0.7rem] font-semibold whitespace-nowrap text-(--accent);
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Total duration pinned to the end of the scrub area */
+.timeline-duration {
+  @apply pointer-events-none absolute top-1/2 right-2 z-20 rounded border border-(--border) bg-(--bg-elevated) px-1.5 py-0.5 font-mono text-[0.65rem] font-medium whitespace-nowrap text-(--text-secondary);
+  transform: translateY(-50%);
 }
 
 /* Disable transitions during seeking for responsive feel */
