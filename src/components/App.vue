@@ -52,8 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from '../composables/useI18n';
-import { useTeslaCam } from '../composables/useTeslaCam';
+import { useI18n } from '../composables/useI18n.ts';
+import { useTeslaCam } from '../composables/useTeslaCam.ts';
 import AppHeader from './AppHeader.vue';
 import AppSidebar from './AppSidebar.vue';
 import CommandPalette from './CommandPalette.vue';
@@ -117,7 +117,7 @@ const {
   unhideCamera,
 } = useTeslaCam();
 
-import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts';
+import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts.ts';
 
 useKeyboardShortcuts({
   togglePlay,

@@ -187,10 +187,7 @@
       "themeLight": "Claro",
       "themeMidnight": "Medianoche",
       "themeTeslaRed": "Tesla Rojo",
-      "showKeyboardHints": "Mostrar sugerencias de teclado",
-      "showTimestampOverlay": "Mostrar superposición de marca de tiempo",
-      "showWhatsNew": "Mostrar indicadores de \"Novedades\"",
-      "whatsNewHint": "Puntos azules en nuevas funciones, notificaciones de actualización"
+      "showKeyboardHints": "Mostrar sugerencias de teclado"
     },
     "timeline": {
       "enableZoom": "Habilitar zoom de línea de tiempo",

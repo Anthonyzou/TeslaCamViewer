@@ -89,8 +89,8 @@
 import { Cloud, Folder, Plus, RefreshCw, Settings } from '@lucide/vue';
 import { useLocalStorage, useMediaQuery } from '@vueuse/core';
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { useI18n } from '../composables/useI18n';
-import type { DriveInfo, TeslaCamEvent } from '../types';
+import { useI18n } from '../composables/useI18n.ts';
+import type { DriveInfo, TeslaCamEvent } from '../types/index.ts';
 import EventList from './EventList.vue';
 import FilterPanel from './FilterPanel.vue';
 import MapView from './MapView.vue';

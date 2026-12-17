@@ -15,8 +15,8 @@
 
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
-import { useI18n } from '../composables/useI18n';
-import type { TeslaCamEvent } from '../types';
+import { useI18n } from '../composables/useI18n.ts';
+import type { TeslaCamEvent } from '../types/index.ts';
 import EventCard from './EventCard.vue';
 
 const props = defineProps<{

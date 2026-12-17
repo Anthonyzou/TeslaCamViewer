@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue';
-import type { CommandItem, DriveInfo } from '../types';
 import type { DriveSetupOptions } from '../components/DriveSetupModal.vue';
+import type { CommandItem, DriveInfo } from '../types/index.ts';
 
 // Settings Modal
 const isSettingsOpen: Ref<boolean> = ref(false);
@@ -114,7 +114,10 @@ export const driveManagementModalStore = {
 // Drive Setup Modal
 const isDriveSetupOpen: Ref<boolean> = ref(false);
 let promptSetupHandler:
-  | ((handle: FileSystemDirectoryHandle | null, existingDrive?: DriveInfo | null) => Promise<DriveSetupOptions | null>)
+  | ((
+      handle: FileSystemDirectoryHandle | null,
+      existingDrive?: DriveInfo | null
+    ) => Promise<DriveSetupOptions | null>)
   | null = null;
 
 export const driveSetupModalStore = {

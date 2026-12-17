@@ -196,10 +196,7 @@
       "themeLight": "Light",
       "themeMidnight": "Midnight",
       "themeTeslaRed": "Tesla Red",
-      "showKeyboardHints": "Show keyboard hints",
-      "showTimestampOverlay": "Show timestamp overlay",
-      "showWhatsNew": "Show \"What's New\" indicators",
-      "whatsNewHint": "Blue dots on new features, update notifications"
+      "showKeyboardHints": "Show keyboard hints"
     },
     "timeline": {
       "enableZoom": "Enable timeline zoom",

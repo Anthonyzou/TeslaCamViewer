@@ -10,8 +10,9 @@
       flex-col overflow-hidden rounded-2xl border border-(--border)
       bg-(--bg-secondary)
       shadow-[var(--shadow-lg),0_0_60px_color-mix(in_srgb,var(--accent)_10%,transparent)]
-      max-md:h-screen max-md:max-h-screen max-md:w-full max-md:max-w-full
-      max-md:rounded-none
+      max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-full
+      max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)]
+      max-md:pb-[env(safe-area-inset-bottom)]
     ">
       <div class="
         settings-layout flex flex-1 overflow-hidden
@@ -36,7 +37,7 @@
           </div>
           <nav class="
             settings-nav flex flex-1 flex-col gap-1 px-2 py-3
-            max-md:flex-row max-md:overflow-x-auto max-md:p-2
+            max-md:grid max-md:grid-cols-4 max-md:gap-1 max-md:p-2
             [&::-webkit-scrollbar]:hidden
           ">
             <button v-for="tab in tabs" :key="tab.key" class="
@@ -46,10 +47,16 @@
                 shrink-0 opacity-60 transition-opacity duration-150
                 group-hover:opacity-100
               " />
-              <span class="flex-1">{{ t(`settings.tabs.${tab.key}`) }}</span>
+              <span class="
+                flex-1
+                max-md:w-full max-md:flex-none max-md:truncate
+              ">{{ t(`settings.tabs.${tab.key}`) }}</span>
             </button>
           </nav>
-          <div class="settings-sidebar-footer border-t border-(--border) p-3">
+          <div class="
+            settings-sidebar-footer border-t border-(--border) p-3
+            max-md:hidden
+          ">
             <button class="
               settings-reset-btn flex w-full cursor-pointer items-center
               justify-center gap-2 rounded-md border border-(--border)
@@ -69,28 +76,43 @@
           <div class="
             settings-main-header flex items-center justify-between border-b
             border-(--border) bg-(--bg-secondary) px-5 py-4
+            max-md:px-4 max-md:py-3
           ">
             <h3 class="
               settings-section-title setting-label m-0
               font-(family-name:--font-ui) font-semibold tracking-wider
               uppercase
+              max-md:text-sm
             ">
               {{ currentSectionTitle }}
             </h3>
-            <button class="
-              settings-close-btn flex cursor-pointer items-center justify-center
-              rounded-md border-none bg-transparent p-1.5 text-(--text-muted)
-              transition-all duration-150
-              hover:bg-(--bg-tertiary) hover:text-(--text-primary)
-            " :title="t('common.close')" @click="close">
-              <X :size="20" />
-            </button>
+            <div class="flex items-center gap-1">
+              <button class="
+                settings-header-btn hidden cursor-pointer items-center
+                justify-center rounded-md border-none bg-transparent p-2.5
+                text-(--text-muted) transition-all duration-150
+                hover:bg-(--bg-tertiary) hover:text-(--text-primary)
+                max-md:flex
+              " :title="t('settings.resetToDefaults')" @click="handleReset">
+                <RotateCcw :size="18" />
+              </button>
+              <button class="
+                settings-close-btn flex cursor-pointer items-center
+                justify-center rounded-md border-none bg-transparent p-1.5
+                text-(--text-muted) transition-all duration-150
+                hover:bg-(--bg-tertiary) hover:text-(--text-primary)
+                max-md:p-2.5
+              " :title="t('common.close')" @click="close">
+                <X :size="20" />
+              </button>
+            </div>
           </div>
 
           <div class="
             settings-content flex-1
             [scrollbar-color:var(--scrollbar-thumb)_transparent] overflow-y-auto
             px-5 pt-4 pb-6
+            max-md:px-4 max-md:pt-3 max-md:pb-5
             [&::-webkit-scrollbar]:w-1.5
             [&::-webkit-scrollbar-thumb]:rounded-[3px]
             [&::-webkit-scrollbar-thumb]:bg-(--scrollbar-thumb)
@@ -134,16 +156,6 @@
                   <input id="setting-showKeyboardHints" v-model="settings.showKeyboardHints" type="checkbox" class="
                     setting-checkbox
                   " @change="save('showKeyboardHints', settings.showKeyboardHints)" />
-                </SettingRow>
-                <SettingRow html-for="setting-showTimestampOverlay" :label="t('settings.ui.showTimestampOverlay')">
-                  <input id="setting-showTimestampOverlay" v-model="settings.showTimestampOverlay" type="checkbox"
-                    class="setting-checkbox" @change="save('showTimestampOverlay', settings.showTimestampOverlay)" />
-                </SettingRow>
-                <SettingRow html-for="setting-showWhatsNew" :label="t('settings.ui.showWhatsNew')"
-                  :hint="t('settings.ui.whatsNewHint')">
-                  <input id="setting-showWhatsNew" v-model="settings.showWhatsNew" type="checkbox" class="
-                    setting-checkbox
-                  " @change="save('showWhatsNew', settings.showWhatsNew)" />
                 </SettingRow>
               </div>
             </div>
@@ -276,9 +288,9 @@
 <script setup lang="ts">
 import { Cpu, Layers, Play, RotateCcw, Sliders, X } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
-import { useI18n } from '../composables/useI18n';
-import { useModals } from '../composables/useModals';
-import { settingsStore } from '../composables/useSettings';
+import { useI18n } from '../composables/useI18n.ts';
+import { useModals } from '../composables/useModals.ts';
+import { settingsStore } from '../composables/useSettings.ts';
 import SettingRow from './SettingRow.vue';
 
 const {
@@ -352,23 +364,23 @@ defineExpose({
 @reference "tailwindcss";
 
 .setting-select {
-  @apply min-w-30 cursor-pointer rounded-md border border-(--border) bg-(--bg-tertiary) px-3.5 py-2 font-(family-name:--font-ui) text-[0.85rem] text-(--text-primary) transition-all duration-200 focus:border-(--accent) focus:shadow-[0_0_10px_var(--accent-glow)] focus:outline-none;
+  @apply min-w-30 cursor-pointer rounded-md border border-(--border) bg-(--bg-tertiary) px-3.5 py-2 font-(family-name:--font-ui) text-[0.85rem] text-(--text-primary) transition-all duration-200 focus:border-(--accent) focus:shadow-[0_0_10px_var(--accent-glow)] focus:outline-none max-md:min-w-0 max-md:px-3 max-md:py-2.5 max-md:text-base;
 }
 
 .setting-checkbox {
-  @apply size-5 cursor-pointer accent-(--accent);
+  @apply size-5 cursor-pointer accent-(--accent) max-md:size-6;
 }
 
 .setting-section-title {
-  @apply mb-4 font-(family-name:--font-ui) text-xs font-semibold tracking-widest text-(--accent) uppercase;
+  @apply mb-4 font-(family-name:--font-ui) text-xs font-semibold tracking-widest text-(--accent) uppercase max-md:mb-3;
 }
 
 .setting-section {
-  @apply mb-7 last:mb-0;
+  @apply mb-7 last:mb-0 max-md:mb-5;
 }
 
 .setting-nav-item {
-  @apply flex w-full cursor-pointer items-center gap-3 rounded-lg border-none bg-transparent px-3.5 py-2.5 text-left font-(family-name:--font-ui) text-sm font-medium text-(--text-secondary) transition-all duration-150 hover:bg-(--bg-secondary) hover:text-(--text-primary) max-md:min-w-fit max-md:flex-col max-md:gap-1 max-md:px-3 max-md:py-2 max-md:text-center;
+  @apply flex w-full cursor-pointer items-center gap-3 rounded-lg border-none bg-transparent px-3.5 py-2.5 text-left font-(family-name:--font-ui) text-sm font-medium text-(--text-secondary) transition-all duration-150 hover:bg-(--bg-secondary) hover:text-(--text-primary) max-md:min-w-0 max-md:flex-col max-md:gap-1 max-md:px-1.5 max-md:py-2 max-md:text-center max-md:text-[0.7rem] max-md:leading-tight;
 }
 
 .setting-nav-active {

@@ -10,8 +10,6 @@ export interface AppSettings {
   preloadNextClip: boolean;
   theme: string;
   showKeyboardHints: boolean;
-  showTimestampOverlay: boolean;
-  showWhatsNew: boolean;
   temperatureUnits: string;
   enableTimelineZoom: boolean;
   showClipMarkers: boolean;
@@ -37,8 +35,6 @@ const defaultSettings: AppSettings = {
   preloadNextClip: true,
   theme: 'dark',
   showKeyboardHints: true,
-  showTimestampOverlay: true,
-  showWhatsNew: true,
   temperatureUnits:
     typeof navigator !== 'undefined' &&
     (navigator.language || 'en-US').includes('US')

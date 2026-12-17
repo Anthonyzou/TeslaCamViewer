@@ -355,21 +355,21 @@
 
 <script setup lang="ts">
 import {
-  BarChart3,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  MapPin,
-  Shield,
-  Sun,
-  X,
+    BarChart3,
+    Calendar,
+    CheckCircle2,
+    Clock,
+    MapPin,
+    Shield,
+    Sun,
+    X,
 } from '@lucide/vue';
 import type { ChartData } from 'chart.js';
 import { computed, ref, watch } from 'vue';
-import { eventsStore } from '../composables/useEvents';
-import { useI18n } from '../composables/useI18n';
-import { useModals } from '../composables/useModals';
-import type { StatisticsData, TrendDataPoint } from '../types';
+import { eventsStore } from '../composables/useEvents.ts';
+import { useI18n } from '../composables/useI18n.ts';
+import { useModals } from '../composables/useModals.ts';
+import type { StatisticsData, TrendDataPoint } from '../types/index.ts';
 import BaseChart from './BaseChart.vue';
 
 const {
