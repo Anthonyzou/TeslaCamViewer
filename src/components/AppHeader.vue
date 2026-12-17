@@ -3,7 +3,8 @@
     <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Toggle sidebar menu" @click="emit('toggleSidebar')">
       <Menu :size="24" />
     </button>
-    <div class="header-brand">
+    <button type="button" class="header-brand" aria-label="Toggle sidebar menu" :aria-expanded="isSidebarOpen"
+      @click="emit('toggleSidebar')">
       <svg class="brand-icon" width="36" height="36" viewBox="0 0 64 64">
         <defs>
           <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -23,7 +24,7 @@
       <!-- <div class="brand-text">
         <h1>TeslaCamViewer.com</h1>
       </div> -->
-    </div>
+    </button>
     <div class="header-actions">
       <!-- <a
         href="https://github.com/NateMccomb/TeslaCamViewer"
@@ -56,6 +57,15 @@
 import { BarChart3, HelpCircle, Menu, Settings } from '@lucide/vue';
 import { useI18n } from '../composables/useI18n';
 
+withDefaults(
+  defineProps<{
+    isSidebarOpen?: boolean;
+  }>(),
+  {
+    isSidebarOpen: false,
+  }
+);
+
 const emit = defineEmits<{
   (e: 'toggleSidebar'): void;
   (e: 'openStats'): void;
@@ -77,6 +87,24 @@ const { t } = useI18n();
       var(--bg-primary) 100%);
 }
 
+@media only screen and (max-width: 768px) {
+  .app-header {
+    @apply gap-2 px-3 py-2;
+  }
+
+  .brand-icon {
+    @apply size-8;
+  }
+
+  .header-actions {
+    @apply gap-1.5;
+  }
+
+  .header-btn {
+    @apply p-2;
+  }
+}
+
 /* Subtle glow line under header */
 .app-header::after {
   @apply absolute bottom-0 left-0 right-0 h-px opacity-30;
@@ -89,7 +117,7 @@ const { t } = useI18n();
 }
 
 .header-brand {
-  @apply flex min-w-0 shrink items-center gap-4 overflow-hidden;
+  @apply flex min-w-0 shrink cursor-pointer items-center gap-4 overflow-hidden border-none bg-transparent p-0 text-left;
 }
 
 .brand-icon {

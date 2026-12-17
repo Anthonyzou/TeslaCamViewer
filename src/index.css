@@ -137,6 +137,10 @@ body {
   position: relative;
 }
 
+body.sidebar-open {
+  overflow: hidden;
+}
+
 body::before {
   content: '';
   position: fixed;
@@ -156,8 +160,24 @@ body::before {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* dvh tracks the visible area as mobile browser chrome shows/hides. */
+  height: 100dvh;
   position: relative;
   z-index: 1;
+  /* viewport-fit=cover draws under browser chrome; keep controls clear of
+     the home indicator / Chrome navigation bar and landscape cutouts. */
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+/* Fallback for browsers without dynamic viewport unit support. */
+@supports not (height: 100dvh) {
+  .app-container {
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
 }
 
 /* ==================== MODAL BASE ==================== */

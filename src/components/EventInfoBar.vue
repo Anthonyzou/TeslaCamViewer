@@ -29,6 +29,27 @@ const { hasEvent } = useEvents();
   @apply flex flex-1 items-center gap-6;
 }
 
+@media only screen and (max-width: 768px) {
+  .event-info {
+    @apply px-3 py-1;
+  }
+
+  .event-info-content {
+    @apply flex-wrap gap-x-3 gap-y-0.5;
+  }
+
+  .event-date,
+  .event-location {
+    @apply text-[0.75rem];
+  }
+
+  .event-reason,
+  .event-weather,
+  .event-insights {
+    @apply text-[0.7rem];
+  }
+}
+
 .event-date {
   @apply text-[0.85rem] font-semibold text-(--accent);
   font-family: var(--font-mono);

@@ -109,8 +109,10 @@
     <!-- View Controls Group -->
     <div class="control-group control-group-view">
       <div class="layout-control">
-        <select id="layoutSelect" class="layout-select" title="Layout" v-model="selectedLayout"
-          @change="emit('changeLayout', selectedLayout)">
+        <LayoutGrid class="layout-control-icon" :size="16" aria-hidden="true" />
+        <span class="layout-control-label">{{ selectedLayoutLabel }}</span>
+        <select id="layoutSelect" ref="layoutSelectEl" class="layout-select" title="Layout"
+          v-model="selectedLayout" @change="emit('changeLayout', selectedLayout)">
           <option value="grid-2x2">
             {{ t('layouts.grid2x2') }}
           </option>
@@ -158,8 +160,12 @@
 
       <div class="layout-control" id="focusCameraControl"
         :style="{ display: selectedLayout === 'layout-focus' ? '' : 'none' }">
-        <select id="focusCameraSelect" class="layout-select" title="Focus Camera" v-model="focusCamera"
-          @change="emit('changeFocusCamera', focusCamera)">
+        <Crosshair class="layout-control-icon" :size="16" aria-hidden="true" />
+        <span class="layout-control-label">{{ selectedFocusCameraLabel }}</span>
+        <select id="focusCameraSelect" ref="focusCameraSelectEl" class="
+          layout-select
+        " title="Focus Camera"
+          v-model="focusCamera" @change="emit('changeFocusCamera', focusCamera)">
           <option value="front">
             {{ t('cameras.front') }}
           </option>
@@ -199,7 +205,9 @@ import {
   ChevronDown,
   CornerLeftUp,
   CornerRightUp,
+  Crosshair,
   Download,
+  LayoutGrid,
   Pause,
   Play,
   Repeat,
@@ -209,7 +217,7 @@ import {
   Video,
   X
 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from '../composables/useI18n';
 
 const props = withDefaults(
@@ -292,6 +300,29 @@ watch(
 
 const { t } = useI18n();
 
+const layoutSelectEl = ref<HTMLSelectElement | null>(null);
+const focusCameraSelectEl = ref<HTMLSelectElement | null>(null);
+
+// Mirror the selected <option> text so the compact mobile button always
+// matches the localized label without duplicating translation keys.
+const selectedLayoutLabel = ref('');
+const selectedFocusCameraLabel = ref('');
+
+function syncLayoutLabels(): void {
+  const layoutOption = layoutSelectEl.value?.selectedOptions?.[0];
+  if (layoutOption) selectedLayoutLabel.value = layoutOption.textContent?.trim() ?? '';
+  const cameraOption = focusCameraSelectEl.value?.selectedOptions?.[0];
+  if (cameraOption) {
+    selectedFocusCameraLabel.value = cameraOption.textContent?.trim() ?? '';
+  }
+}
+
+watch([selectedLayout, focusCamera], () => {
+  requestAnimationFrame(syncLayoutLabels);
+});
+
+onMounted(syncLayoutLabels);
+
 function onScreenshotClick(): void {
   isExportDropdownOpen.value = false;
   emit('captureScreenshot');
@@ -309,6 +340,46 @@ function onExportVideoClick(): void {
 /* ==================== CONTROLS ==================== */
 .controls {
   @apply relative flex flex-wrap items-center justify-center gap-2 bg-(--bg-secondary) px-4 py-1.5;
+}
+
+.layout-control-icon,
+.layout-control-label {
+  @apply hidden;
+}
+
+@media only screen and (max-width: 768px) {
+  .controls {
+    @apply gap-1.5 px-2 py-1;
+  }
+
+  .control-group {
+    @apply gap-0.5 px-1 py-0.5;
+  }
+
+  .control-group .control-btn {
+    @apply size-9;
+  }
+
+  .layout-control {
+    @apply relative size-9 min-w-0 justify-center gap-0 overflow-hidden rounded-lg border border-(--border) bg-(--bg-tertiary) p-0 text-(--text-secondary);
+  }
+
+  .layout-control:focus-within {
+    @apply border-(--accent) text-(--accent);
+  }
+
+  .layout-control-icon {
+    @apply pointer-events-none block shrink-0;
+  }
+
+  .layout-control-label {
+    @apply hidden;
+  }
+
+  /* Keep the native picker usable without showing the full-size select. */
+  .layout-select {
+    @apply absolute inset-0 size-full max-w-none cursor-pointer opacity-0;
+  }
 }
 
 .control-btn {
@@ -606,6 +677,11 @@ function onExportVideoClick(): void {
 .speed-control,
 .layout-control {
   @apply flex shrink-0 items-center gap-2;
+}
+
+.layout-control-icon,
+.layout-control-label {
+  @apply hidden;
 }
 
 .speed-label,

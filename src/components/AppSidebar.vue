@@ -1,5 +1,5 @@
 <template>
-  <aside class="sidebar" id="sidebar" :style="sidebarStyle">
+  <aside id="sidebar" class="sidebar" :class="{ open: isSidebarOpen }" :style="sidebarStyle">
     <div class="sidebar-resize-handle" id="sidebarResizeHandle" :class="{ resizing: isResizing }" title="Drag to resize"
       @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerUp"
       @dblclick="resetWidth"></div>
@@ -95,15 +95,27 @@ import EventList from './EventList.vue';
 import FilterPanel from './FilterPanel.vue';
 import MapView from './MapView.vue';
 
-const props = defineProps<{
-  drives?: DriveInfo[];
-  activeDriveId?: string;
-  hasEvents: boolean;
-  events?: TeslaCamEvent[];
-  currentEvent?: TeslaCamEvent | null;
-  eventCountText?: string;
-  eventStatsText?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    isSidebarOpen?: boolean;
+    drives?: DriveInfo[];
+    activeDriveId?: string;
+    hasEvents: boolean;
+    events?: TeslaCamEvent[];
+    currentEvent?: TeslaCamEvent | null;
+    eventCountText?: string;
+    eventStatsText?: string;
+  }>(),
+  {
+    isSidebarOpen: false,
+    drives: () => [],
+    activeDriveId: '',
+    events: () => [],
+    currentEvent: null,
+    eventCountText: '',
+    eventStatsText: '',
+  }
+);
 
 const emit = defineEmits<{
   (e: 'changeDrive', driveId: string): void;
@@ -231,10 +243,24 @@ onUnmounted(() => {
       var(--bg-primary) 100%);
 }
 
-@media only screen and (max-width: 514px) {
+/* Mobile: off-canvas drawer toggled from the header brand */
+@media only screen and (max-width: 768px) {
   .sidebar {
-    display: none !important;
-    background: red;
+    @apply fixed top-0 bottom-0 left-0 z-300 w-[min(85vw,20rem)] max-w-none;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-resize-handle {
+    @apply hidden;
   }
 }
 

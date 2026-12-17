@@ -6,9 +6,12 @@
           hidden: isHidden(item[0]),
           dragging: draggedCamera === item[0],
           'drag-over': dragOverCamera === item[0],
-        }" :style="getCameraContainerStyle(item[0])" :draggable="true" @dragstart="handleDragStart(item[0], $event)"
-          @dragover="handleDragOver(item[0], $event)" @dragleave="handleDragLeave" @drop="handleDrop(item[0], $event)"
-          @dragend="handleDragEnd" @dblclick="handleContainerDblClick($event)">
+        }" :style="getCameraContainerStyle(item[0])" :draggable="dragEnabled"
+          @dragstart="handleDragStart(item[0], $event)"
+          @dragover="handleDragOver(item[0], $event)"
+          @dragleave="handleDragLeave"
+          @drop="handleDrop(item[0], $event)"
+          @dragend="handleDragEnd">
           <video :id="item[1]" class="video-player" crossorigin="anonymous" preload="auto"
             :style="{ objectFit: getCameraObjectFit(item[0]) }"></video>
           <div class="video-label">{{ t('cameras.' + item[0]) }}</div>
@@ -89,7 +92,15 @@ const gridHeight = ref(0);
 const draggedCamera = ref<string | null>(null);
 const dragOverCamera = ref<string | null>(null);
 
+// Drag-to-swap is a desktop interaction; disabled on mobile where the
+// layout is auto-reflowed and HTML5 drag events don't fire for touch.
+const dragEnabled = computed(() => !layoutStore.isMobile);
+
 function handleDragStart(camera: string, e: DragEvent): void {
+  if (!dragEnabled.value) {
+    e.preventDefault();
+    return;
+  }
   draggedCamera.value = camera;
   if (e.dataTransfer) {
     e.dataTransfer.effectAllowed = 'move';
@@ -98,6 +109,7 @@ function handleDragStart(camera: string, e: DragEvent): void {
 }
 
 function handleDragOver(camera: string, e: DragEvent): void {
+  if (!dragEnabled.value) return;
   e.preventDefault();
   if (draggedCamera.value && draggedCamera.value !== camera) {
     dragOverCamera.value = camera;
@@ -112,6 +124,7 @@ function handleDragLeave(): void {
 }
 
 function handleDrop(targetCamera: string, e: DragEvent): void {
+  if (!dragEnabled.value) return;
   e.preventDefault();
   const source = draggedCamera.value || e.dataTransfer?.getData('text/plain');
   if (source && source !== targetCamera) {
@@ -126,20 +139,12 @@ function handleDragEnd(): void {
   dragOverCamera.value = null;
 }
 
-function handleContainerDblClick(e: MouseEvent): void {
-  const container = e.currentTarget as HTMLElement | null;
-  if (!container) return;
-  if (typeof document !== 'undefined') {
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(console.error);
-    } else {
-      container.requestFullscreen?.().catch(console.error);
-    }
-  }
+function isHidden(cam: string): boolean {
+  return props.hiddenCameras ? props.hiddenCameras.includes(cam) : false;
 }
 
 const activeConfig = computed<LayoutConfigSchema | any>(() => {
-  return layoutStore.currentConfig;
+  return layoutStore.displayConfig;
 });
 
 function updateGridDimensions(): void {
@@ -201,10 +206,6 @@ const gridStyle = computed(() => {
 
   return style;
 });
-
-function isHidden(cam: string): boolean {
-  return props.hiddenCameras ? props.hiddenCameras.includes(cam) : false;
-}
 
 function getCameraContainerStyle(
   cameraName: string

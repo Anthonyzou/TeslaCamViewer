@@ -145,6 +145,92 @@ export function calculateContainSize(
   };
 }
 
+export interface MobileLayoutOptions {
+  /** Whether the current event actually has pillar camera footage. */
+  hasPillarCameras?: boolean;
+  /** Cameras the user has explicitly hidden. */
+  hiddenCameras?: string[];
+}
+
+/**
+ * Reflow an existing (landscape) layout into a portrait-friendly stack for
+ * narrow screens: the largest camera takes the top half, the remaining
+ * visible cameras fill a compact grid below it. Returns a new config; the
+ * input is never mutated.
+ *
+ * Export/screenshot rendering intentionally keeps using the original config
+ * so recorded video stays landscape.
+ */
+export function adaptLayoutForMobile(
+  config: LayoutConfigSchema,
+  options: MobileLayoutOptions = {}
+): LayoutConfigSchema {
+  const { hasPillarCameras = false, hiddenCameras = [] } = options;
+  const adapted: LayoutConfigSchema = JSON.parse(JSON.stringify(config));
+  const cameras = adapted.cameras ?? {};
+
+  const isVisible = (name: string): boolean => {
+    const cam = cameras[name];
+    if (!cam?.enabled) return false;
+    if (hiddenCameras.includes(name)) return false;
+    if (
+      (name === 'left_pillar' || name === 'right_pillar') &&
+      !hasPillarCameras
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  // Largest camera becomes the primary view; ties broken by name so the
+  // result is deterministic.
+  const visible = Object.keys(cameras)
+    .filter(isVisible)
+    .sort((a, b) => {
+      const areaA =
+        cameras[a].position.width * cameras[a].position.height;
+      const areaB =
+        cameras[b].position.width * cameras[b].position.height;
+      return areaB - areaA || a.localeCompare(b);
+    });
+
+  for (const cam of Object.values(cameras)) {
+    cam.enabled = false;
+  }
+
+  const [primary, ...rest] = visible;
+
+  if (primary) {
+    cameras[primary].enabled = true;
+
+    if (rest.length === 0) {
+      cameras[primary].position = { x: 0, y: 0, width: 100, height: 100 };
+    } else {
+      cameras[primary].position = { x: 0, y: 0, width: 100, height: 55 };
+
+      const columns = Math.ceil(Math.sqrt(rest.length));
+      const rows = Math.ceil(rest.length / columns);
+      const cellWidth = 100 / columns;
+      const cellHeight = 45 / rows;
+
+      rest.forEach((name, index) => {
+        const column = index % columns;
+        const row = Math.floor(index / columns);
+        cameras[name].enabled = true;
+        cameras[name].position = {
+          x: column * cellWidth,
+          y: 55 + row * cellHeight,
+          width: cellWidth,
+          height: cellHeight,
+        };
+      });
+    }
+  }
+
+  adapted.canvas = { ...adapted.canvas, aspectRatio: '3:4' };
+  return adapted;
+}
+
 /**
  * Calculate canvas size and pixel layout for export / screenshot pipelines.
  */

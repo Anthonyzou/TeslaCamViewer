@@ -4,6 +4,7 @@ import { test } from 'node:test';
 const jiti = createJiti(import.meta.url);
 
 const {
+  adaptLayoutForMobile,
   calculateDrawParams,
   calculateContainSize,
   calculateExportConfig,
@@ -107,4 +108,117 @@ test('calculateExportConfig - computes canvas dimensions and respects visibleCam
   assert.strictEqual(exportConfig.cameras.back.visible, true);
   assert.strictEqual(exportConfig.cameras.back.x, 1280);
   assert.strictEqual(exportConfig.cameras.back.w, 1280);
+});
+
+function mobileFixture() {
+  return {
+    canvas: { aspectRatio: '6:3', backgroundColor: '#000000' },
+    cameras: {
+      front: {
+        enabled: true,
+        position: { x: 29, y: 0, width: 42, height: 57.4 },
+        zIndex: 11,
+        objectFit: 'cover',
+      },
+      back: {
+        enabled: true,
+        position: { x: 30.9, y: 54.3, width: 37.6, height: 54.4 },
+        zIndex: 10,
+        objectFit: 'cover',
+      },
+      left_repeater: {
+        enabled: true,
+        position: { x: 67, y: 51.8, width: 33, height: 48.2 },
+        zIndex: 3,
+      },
+      right_repeater: {
+        enabled: true,
+        position: { x: 0, y: 52, width: 33, height: 48 },
+        zIndex: 3,
+      },
+      left_pillar: {
+        enabled: true,
+        position: { x: 0, y: 0, width: 33, height: 50 },
+        zIndex: 10,
+      },
+      right_pillar: {
+        enabled: true,
+        position: { x: 67, y: 0, width: 33, height: 50 },
+        zIndex: 10,
+      },
+    },
+  };
+}
+
+test('adaptLayoutForMobile - uses a portrait canvas and stacks cameras', () => {
+  const source = mobileFixture();
+  const adapted = adaptLayoutForMobile(source, { hasPillarCameras: true });
+
+  // Input is not mutated
+  assert.strictEqual(source.canvas.aspectRatio, '6:3');
+  assert.deepStrictEqual(source.cameras.front.position, {
+    x: 29,
+    y: 0,
+    width: 42,
+    height: 57.4,
+  });
+
+  assert.strictEqual(adapted.canvas.aspectRatio, '3:4');
+
+  // Largest camera (front) becomes the primary top view
+  assert.deepStrictEqual(adapted.cameras.front.position, {
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 55,
+  });
+
+  // All other visible cameras fit below the primary view
+  const others = [
+    'back',
+    'left_repeater',
+    'right_repeater',
+    'left_pillar',
+    'right_pillar',
+  ];
+  for (const name of others) {
+    const pos = adapted.cameras[name].position;
+    assert.strictEqual(adapted.cameras[name].enabled, true);
+    assert.ok(pos.y >= 55, `${name} starts below primary view`);
+    assert.ok(pos.y + pos.height <= 100.0001, `${name} stays in canvas`);
+    assert.ok(pos.x + pos.width <= 100.0001, `${name} stays in canvas`);
+  }
+});
+
+test('adaptLayoutForMobile - hides pillars without footage and respects hidden cameras', () => {
+  const source = mobileFixture();
+  const adapted = adaptLayoutForMobile(source, {
+    hasPillarCameras: false,
+    hiddenCameras: ['back'],
+  });
+
+  assert.strictEqual(adapted.cameras.left_pillar.enabled, false);
+  assert.strictEqual(adapted.cameras.right_pillar.enabled, false);
+  assert.strictEqual(adapted.cameras.back.enabled, false);
+
+  const visible = Object.entries(adapted.cameras)
+    .filter(([, cam]) => cam.enabled)
+    .map(([name]) => name)
+    .sort();
+  assert.deepStrictEqual(visible, ['front', 'left_repeater', 'right_repeater']);
+});
+
+test('adaptLayoutForMobile - single camera fills the whole portrait canvas', () => {
+  const source = mobileFixture();
+  const adapted = adaptLayoutForMobile(source, {
+    hasPillarCameras: false,
+    hiddenCameras: ['back', 'left_repeater', 'right_repeater'],
+  });
+
+  assert.deepStrictEqual(adapted.cameras.front.position, {
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+  });
 });

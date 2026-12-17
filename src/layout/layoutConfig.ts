@@ -30,6 +30,7 @@ const CAMERA_NAMES: Record<string, string> = {
 
 const ASPECT_RATIOS: Record<string, { width: number; height: number }> = {
   '4:3': { width: 4, height: 3 },
+  '3:4': { width: 3, height: 4 },
   '16:9': { width: 16, height: 9 },
   '6:3': { width: 6, height: 3 },
   '8:3': { width: 8, height: 3 },

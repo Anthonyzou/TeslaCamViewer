@@ -1,6 +1,7 @@
 <template>
   <div v-if="isOpen" class="
     fixed inset-0 z-2000 flex items-center justify-center
+    max-md:p-3
   " @keydown.esc="close">
     <div class="
       settings-overlay absolute inset-0 bg-black/80 backdrop-blur-[5px]
@@ -10,9 +11,8 @@
       flex-col overflow-hidden rounded-2xl border border-(--border)
       bg-(--bg-secondary)
       shadow-[var(--shadow-lg),0_0_60px_color-mix(in_srgb,var(--accent)_10%,transparent)]
-      max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-full
-      max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)]
-      max-md:pb-[env(safe-area-inset-bottom)]
+      max-md:size-full max-md:max-h-[90dvh] max-md:max-w-full max-md:rounded-2xl
+      max-md:border
     ">
       <div class="
         settings-layout flex flex-1 overflow-hidden

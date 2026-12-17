@@ -1,6 +1,7 @@
-import { useLocalStorage } from '@vueuse/core';
+import { useLocalStorage, useMediaQuery } from '@vueuse/core';
 import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { LayoutConfig } from '../layout/layoutConfig';
+import { adaptLayoutForMobile } from '../layout/layoutMath';
 import type {
   LayoutCameraConfig,
   LayoutCameraPosition,
@@ -91,6 +92,7 @@ const cameraOrder = computed({
 });
 
 const hasPillarCameras: Ref<boolean> = ref(false);
+const isSidebarOpen: Ref<boolean> = ref(false);
 
 const activeConfig: ComputedRef<LayoutConfigSchema | null> = computed(() => {
   let baseConfig: LayoutConfigSchema | null = null;
@@ -133,9 +135,45 @@ const activeConfig: ComputedRef<LayoutConfigSchema | null> = computed(() => {
   return baseConfig;
 });
 
+// Narrow screens get a portrait reflow of the active layout. Kept separate
+// from `activeConfig` so exports and screenshots stay landscape.
+const isMobile = useMediaQuery('(max-width: 768px)');
+
+const displayConfig: ComputedRef<LayoutConfigSchema | null> = computed(() => {
+  if (!activeConfig.value || !isMobile.value) return activeConfig.value;
+  return adaptLayoutForMobile(activeConfig.value, {
+    hasPillarCameras: hasPillarCameras.value,
+    hiddenCameras: hiddenCameras.value,
+  });
+});
+
 export const layoutStore = {
+  get isMobile(): boolean {
+    return isMobile.value;
+  },
+  get isSidebarOpen(): boolean {
+    return isSidebarOpen.value;
+  },
+  setSidebarOpen(open: boolean): void {
+    isSidebarOpen.value = open;
+  },
+  toggleSidebar(): void {
+    isSidebarOpen.value = !isSidebarOpen.value;
+  },
+  closeSidebar(): void {
+    isSidebarOpen.value = false;
+  },
   get layout(): string {
     return layout.value;
+  },
+  get displayConfig(): LayoutConfigSchema | null {
+    return displayConfig.value;
+  },
+  get activeConfig(): LayoutConfigSchema | null {
+    return activeConfig.value;
+  },
+  get activeDisplayConfig(): LayoutConfigSchema | null {
+    return displayConfig.value;
   },
   get currentLayout(): string {
     return layout.value;
@@ -281,20 +319,6 @@ export const layoutStore = {
     layoutStore.setLayout(layouts[nextIndex]);
   },
 
-  toggleSidebar(): void {
-    if (typeof document !== 'undefined') {
-      const sidebar = document.getElementById('sidebar');
-      if (sidebar) sidebar.classList.toggle('open');
-    }
-  },
-
-  closeSidebar(): void {
-    if (typeof document !== 'undefined') {
-      const sidebar = document.getElementById('sidebar');
-      if (sidebar) sidebar.classList.remove('open');
-    }
-  },
-
   // Backwards compatibility no-ops
   syncLayout(): void {},
   setLayoutManager(): void {},
@@ -309,6 +333,9 @@ export function useLayout() {
   return {
     layout,
     currentConfig: activeConfig,
+    displayConfig,
+    isMobile,
+    isSidebarOpen,
     focusCamera,
     hiddenCameras,
     hasPillarCameras,

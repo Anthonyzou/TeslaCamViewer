@@ -2,8 +2,7 @@
   <div class="timeline-row">
     <!-- Timeline -->
     <div class="timeline-container">
-      <div id="timeline" class="timeline" ref="timelineEl" @mousedown="onTimelineMouseDown"
-        @touchstart.passive="onTimelineTouchStart">
+      <div id="timeline" class="timeline" ref="timelineEl" @mousedown="onTimelineMouseDown">
         <div id="timelineProgress" class="timeline-progress" :style="{ width: `${progressPercent}%` }"></div>
         <div id="timelineScrubber" class="timeline-scrubber" :class="{ dragging: isDragging }"
           :style="{ left: `${progressPercent}%` }"></div>
@@ -114,29 +113,6 @@ function onTimelineMouseUp() {
   }
 }
 
-function onTimelineTouchStart(e: TouchEvent) {
-  if (e.touches.length > 0) {
-    isDragging.value = true;
-    handleSeek(e.touches[0].clientX);
-    window.addEventListener('touchmove', onTimelineTouchMove);
-    window.addEventListener('touchend', onTimelineTouchEnd);
-  }
-}
-
-function onTimelineTouchMove(e: TouchEvent) {
-  if (isDragging.value && e.touches.length > 0) {
-    handleSeek(e.touches[0].clientX);
-  }
-}
-
-function onTimelineTouchEnd() {
-  if (isDragging.value) {
-    isDragging.value = false;
-    window.removeEventListener('touchmove', onTimelineTouchMove);
-    window.removeEventListener('touchend', onTimelineTouchEnd);
-  }
-}
-
 function getMarkerStyle(time: number) {
   const dur = totalDuration.value || 60;
   const pct = Math.max(0, Math.min(100, (time / dur) * 100));
@@ -146,8 +122,6 @@ function getMarkerStyle(time: number) {
 onUnmounted(() => {
   window.removeEventListener('mousemove', onTimelineMouseMove);
   window.removeEventListener('mouseup', onTimelineMouseUp);
-  window.removeEventListener('touchmove', onTimelineTouchMove);
-  window.removeEventListener('touchend', onTimelineTouchEnd);
 });
 </script>
 

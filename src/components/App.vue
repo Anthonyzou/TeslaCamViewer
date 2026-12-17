@@ -1,16 +1,18 @@
 <template>
   <div class="app-container" role="application" aria-label="TeslaCam Viewer Application">
-    <AppHeader @toggleSidebar="toggleSidebar" @openStats="openStats" @openHelp="openHelp"
-      @openSettings="openSettings" />
+    <AppHeader :isSidebarOpen="isSidebarOpen" @toggleSidebar="toggleSidebar" @openStats="openStats"
+      @openHelp="openHelp" @openSettings="openSettings" />
 
     <div class="main-content">
       <!-- Sidebar Overlay for mobile -->
-      <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+      <div v-if="isMobile" id="sidebarOverlay" class="sidebar-overlay"
+        :class="{ hidden: !isSidebarOpen }" @click="closeSidebar"></div>
 
       <!-- Sidebar -->
-      <AppSidebar :drives="drives" :activeDriveId="activeDriveId" :hasEvents="hasEvent" :events="filteredEvents"
-        :currentEvent="currentEvent" :eventCountText="eventCountText" :eventStatsText="eventStatsText"
-        @selectEvent="selectEvent" @changeDrive="changeDrive" @manageDrives="manageDrives" @addDrive="addDrive"
+      <AppSidebar :isSidebarOpen="isSidebarOpen" :drives="drives" :activeDriveId="activeDriveId"
+        :hasEvents="hasEvent" :events="filteredEvents" :currentEvent="currentEvent"
+        :eventCountText="eventCountText" :eventStatsText="eventStatsText"
+        @selectEvent="onSelectEvent" @changeDrive="changeDrive" @manageDrives="manageDrives" @addDrive="addDrive"
         @refreshDrives="refreshDrives" @selectFolder="selectFolder" @loadB2="loadB2" />
 
       <!-- Main Video Player Area -->
@@ -52,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from '../composables/useI18n.ts';
 import { useTeslaCam } from '../composables/useTeslaCam.ts';
 import AppHeader from './AppHeader.vue';
@@ -114,10 +117,42 @@ const {
   openSettings,
   toggleCameraHide,
   toggleSidebar,
+  closeSidebar,
+  isSidebarOpen,
+  isMobile,
   unhideCamera,
 } = useTeslaCam();
 
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts.ts';
+
+watch(isMobile, (mobile) => {
+  if (!mobile) closeSidebar();
+});
+
+watch(isSidebarOpen, (open) => {
+  if (typeof document !== 'undefined') {
+    document.body.classList.toggle('sidebar-open', open);
+  }
+});
+
+function onSelectEvent(event: Parameters<typeof selectEvent>[0]): void {
+  if (isMobile.value) closeSidebar();
+  selectEvent(event);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && isSidebarOpen.value) {
+    closeSidebar();
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown);
+  if (typeof document !== 'undefined') {
+    document.body.classList.remove('sidebar-open');
+  }
+});
 
 useKeyboardShortcuts({
   togglePlay,
@@ -144,6 +179,14 @@ useKeyboardShortcuts({
 
 .main-content {
   @apply flex flex-1 overflow-hidden;
+}
+
+.sidebar-overlay {
+  @apply fixed inset-0 z-250 bg-black/60 backdrop-blur-sm;
+}
+
+.sidebar-overlay.hidden {
+  @apply pointer-events-none opacity-0;
 }
 
 .player-container {
