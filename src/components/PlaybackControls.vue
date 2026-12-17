@@ -20,18 +20,26 @@
         <SkipForward :size="24" />
       </button>
 
-      <div class="speed-control">
-        <select id="speedSelect" class="speed-select" :disabled="!hasEvent" title="Playback Speed"
-          v-model="selectedSpeed" @change="emit('changeSpeed', selectedSpeed)">
-          <option value="0.25">0.25x</option>
-          <option value="0.5">0.5x</option>
-          <option value="0.75">0.75x</option>
-          <option value="1">1x</option>
-          <option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option>
-          <option value="2">2x</option>
-          <option value="5">5x</option>
-        </select>
+      <div class="speed-control layout-control">
+        <button id="speedBtn" class="control-btn layout-btn" :class="{ active: isSpeedMenuOpen }" :disabled="!hasEvent"
+          :title="t('controls.speed')" :aria-expanded="isSpeedMenuOpen" aria-haspopup="true"
+          @click="isSpeedMenuOpen = !isSpeedMenuOpen">
+          <span class="layout-btn-label">{{ selectedSpeedLabel }}</span>
+        </button>
+
+        <div class="layout-menu speed-menu" :class="{ hidden: !isSpeedMenuOpen }" role="menu">
+          <div class="layout-menu-header">{{ t('controls.speed') }}</div>
+          <button v-for="speed in speedOptions" :key="speed" class="
+            layout-menu-option
+          "
+            :class="{ active: selectedSpeed === speed }" role="menuitemradio" :aria-checked="selectedSpeed === speed"
+            @click="selectSpeed(speed)">
+            <span class="layout-menu-label">{{ speed }}x</span>
+            <Check v-if="selectedSpeed === speed" :size="14" class="
+              layout-menu-check
+            " />
+          </button>
+        </div>
       </div>
 
       <button id="loopBtn" class="control-btn" :class="{ active: isLooping }" :disabled="!hasEvent" title="Toggle Loop"
@@ -103,88 +111,60 @@
         <span class="export-checkbox-label">{{ t('export.privacyMode') }}</span>
         <span class="export-option-hint">{{
           t('export.privacyModeHint')
-        }}</span>
+          }}</span>
       </label>
     </div>
     <!-- View Controls Group -->
     <div class="control-group control-group-view">
       <div class="layout-control">
-        <LayoutGrid class="layout-control-icon" :size="16" aria-hidden="true" />
-        <span class="layout-control-label">{{ selectedLayoutLabel }}</span>
-        <select id="layoutSelect" ref="layoutSelectEl" class="layout-select" title="Layout"
-          v-model="selectedLayout" @change="emit('changeLayout', selectedLayout)">
-          <option value="grid-2x2">
-            {{ t('layouts.grid2x2') }}
-          </option>
-          <option value="grid-3x2" class="pillar-layout-option hidden">
-            3×2 Grid (6 Cam)
-          </option>
-          <option value="layout-6-3">
-            {{ t('layouts.layout63') }}
-          </option>
-          <option value="layout-4-3">
-            {{ t('layouts.layout43') }}
-          </option>
-          <option value="layout-all-16-9">
-            {{ t('layouts.all169') }}
-          </option>
-          <option value="layout-front-left">
-            {{ t('layouts.frontLeft') }}
-          </option>
-          <option value="layout-front-right">
-            {{ t('layouts.frontRight') }}
-          </option>
-          <option value="layout-front-repeaters">
-            {{ t('layouts.frontRepeaters') }}
-          </option>
-          <option value="layout-front-pillars" class="
-            pillar-layout-option hidden
-          ">
-            Front + Pillars
-          </option>
-          <option value="layout-front-left-pillar" class="
-            pillar-layout-option hidden
-          ">
-            Front + Left Pillar
-          </option>
-          <option value="layout-front-right-pillar" class="
-            pillar-layout-option hidden
-          ">
-            Front + Right Pillar
-          </option>
-          <option value="layout-focus">
-            {{ t('layouts.focus') }}
-          </option>
-        </select>
+        <button id="layoutBtn" class="control-btn layout-btn" :class="{ active: isLayoutMenuOpen }"
+          :title="t('controls.layout')" :aria-expanded="isLayoutMenuOpen" aria-haspopup="true"
+          @click="isLayoutMenuOpen = !isLayoutMenuOpen">
+          <LayoutGrid :size="18" />
+          <span class="layout-btn-label">{{ selectedLayoutLabel }}</span>
+          <ChevronDown :size="12" class="layout-btn-chevron" />
+        </button>
+
+        <div class="layout-menu" :class="{ hidden: !isLayoutMenuOpen }" role="menu">
+          <div class="layout-menu-header">{{ t('controls.layout') }}</div>
+          <button v-for="option in layoutOptions" :key="option.value" type="button" class="
+            layout-menu-option
+          "
+            :class="{ active: selectedLayout === option.value }" role="menuitemradio"
+            :aria-checked="selectedLayout === option.value" @click="selectLayout(option.value)">
+            <component :is="option.icon" :size="16" class="layout-menu-icon" />
+            <span class="layout-menu-label">{{ option.label }}</span>
+            <Check v-if="selectedLayout === option.value" :size="14" class="
+              layout-menu-check
+            " />
+          </button>
+        </div>
       </div>
 
       <div class="layout-control" id="focusCameraControl"
         :style="{ display: selectedLayout === 'layout-focus' ? '' : 'none' }">
-        <Crosshair class="layout-control-icon" :size="16" aria-hidden="true" />
-        <span class="layout-control-label">{{ selectedFocusCameraLabel }}</span>
-        <select id="focusCameraSelect" ref="focusCameraSelectEl" class="
-          layout-select
-        " title="Focus Camera"
-          v-model="focusCamera" @change="emit('changeFocusCamera', focusCamera)">
-          <option value="front">
-            {{ t('cameras.front') }}
-          </option>
-          <option value="back">
-            {{ t('cameras.back') }}
-          </option>
-          <option value="left_repeater">
-            {{ t('cameras.left_repeater') }}
-          </option>
-          <option value="right_repeater">
-            {{ t('cameras.right_repeater') }}
-          </option>
-          <option value="left_pillar">
-            {{ t('cameras.left_pillar') }}
-          </option>
-          <option value="right_pillar">
-            {{ t('cameras.right_pillar') }}
-          </option>
-        </select>
+        <button id="focusCameraBtn" class="control-btn layout-btn" :class="{ active: isFocusMenuOpen }"
+          :title="t('controls.camera')" :aria-expanded="isFocusMenuOpen" aria-haspopup="true"
+          @click="isFocusMenuOpen = !isFocusMenuOpen">
+          <Crosshair :size="18" />
+          <span class="layout-btn-label">{{ selectedFocusCameraLabel }}</span>
+          <ChevronDown :size="12" class="layout-btn-chevron" />
+        </button>
+
+        <div class="layout-menu" :class="{ hidden: !isFocusMenuOpen }" role="menu">
+          <div class="layout-menu-header">{{ t('controls.camera') }}</div>
+          <button v-for="camera in focusCameraOptions" :key="camera.value" type="button" class="
+            layout-menu-option
+          "
+            :class="{ active: focusCamera === camera.value }" role="menuitemradio"
+            :aria-checked="focusCamera === camera.value" @click="selectFocusCamera(camera.value)">
+            <Video :size="16" class="layout-menu-icon" />
+            <span class="layout-menu-label">{{ camera.label }}</span>
+            <Check v-if="focusCamera === camera.value" :size="14" class="
+              layout-menu-check
+            " />
+          </button>
+        </div>
       </div>
 
       <button id="resetLayoutBtn" class="control-btn hidden" title="Reset camera positions to layout defaults"
@@ -196,28 +176,40 @@
         <span class="sync-source" :data-source="syncSource" :title="syncSourceLabel"></span>
       </div>
     </div>
+
+    <!-- App-level actions (stats/help/settings) grouped with the controls -->
+    <div v-if="$slots.actions" class="control-group control-group-actions">
+      <slot name="actions" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import {
   Camera,
+  Check,
   ChevronDown,
+  Columns2,
   CornerLeftUp,
   CornerRightUp,
   Crosshair,
   Download,
+  Grid2x2,
   LayoutGrid,
+  LayoutPanelLeft,
   Pause,
+  PictureInPicture2,
   Play,
   Repeat,
   RotateCcw,
+  Rows2,
   SkipBack,
   SkipForward,
+  SquareSplitHorizontal,
   Video,
   X
 } from '@lucide/vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from '../composables/useI18n';
 
 const props = withDefaults(
@@ -275,6 +267,9 @@ const selectedSpeed = ref(props.speed || '1');
 const selectedLayout = ref(props.layout || 'layout-6-3');
 const focusCamera = ref(props.focusCamera || 'front');
 const isExportDropdownOpen = ref(false);
+const isLayoutMenuOpen = ref(false);
+const isFocusMenuOpen = ref(false);
+const isSpeedMenuOpen = ref(false);
 const privacyMode = ref(false);
 
 watch(
@@ -300,28 +295,93 @@ watch(
 
 const { t } = useI18n();
 
-const layoutSelectEl = ref<HTMLSelectElement | null>(null);
-const focusCameraSelectEl = ref<HTMLSelectElement | null>(null);
-
-// Mirror the selected <option> text so the compact mobile button always
-// matches the localized label without duplicating translation keys.
-const selectedLayoutLabel = ref('');
-const selectedFocusCameraLabel = ref('');
-
-function syncLayoutLabels(): void {
-  const layoutOption = layoutSelectEl.value?.selectedOptions?.[0];
-  if (layoutOption) selectedLayoutLabel.value = layoutOption.textContent?.trim() ?? '';
-  const cameraOption = focusCameraSelectEl.value?.selectedOptions?.[0];
-  if (cameraOption) {
-    selectedFocusCameraLabel.value = cameraOption.textContent?.trim() ?? '';
-  }
-}
-
-watch([selectedLayout, focusCamera], () => {
-  requestAnimationFrame(syncLayoutLabels);
+const layoutOptions = computed(() => {
+  const grid3x2Label = t('layouts.grid3x2');
+  return [
+    { value: 'grid-2x2', label: t('layouts.grid2x2'), icon: Grid2x2 },
+    {
+      value: 'grid-3x2',
+      label: grid3x2Label === 'layouts.grid3x2' ? '3×2 Grid (6 Cam)' : grid3x2Label,
+      icon: Rows2,
+    },
+    { value: 'layout-6-3', label: t('layouts.layout63'), icon: LayoutPanelLeft },
+    { value: 'layout-4-3', label: t('layouts.layout43'), icon: LayoutGrid },
+    { value: 'layout-all-16-9', label: t('layouts.all169'), icon: Columns2 },
+    { value: 'layout-front-left', label: t('layouts.frontLeft'), icon: SquareSplitHorizontal },
+    { value: 'layout-front-right', label: t('layouts.frontRight'), icon: SquareSplitHorizontal },
+    { value: 'layout-front-repeaters', label: t('layouts.frontRepeaters'), icon: Columns2 },
+    { value: 'layout-focus', label: t('layouts.focus'), icon: PictureInPicture2 },
+  ];
 });
 
-onMounted(syncLayoutLabels);
+const focusCameraOptions = computed(() => [
+  { value: 'front', label: t('cameras.front') },
+  { value: 'back', label: t('cameras.back') },
+  { value: 'left_repeater', label: t('cameras.left_repeater') },
+  { value: 'right_repeater', label: t('cameras.right_repeater') },
+  { value: 'left_pillar', label: t('cameras.left_pillar') },
+  { value: 'right_pillar', label: t('cameras.right_pillar') },
+]);
+
+const speedOptions = ['0.25', '0.5', '0.75', '1', '1.25', '1.5', '2', '5'];
+
+const selectedSpeedLabel = computed(() => `${selectedSpeed.value}x`);
+
+const selectedLayoutLabel = computed(
+  () =>
+    layoutOptions.value.find((option) => option.value === selectedLayout.value)
+      ?.label ?? ''
+);
+
+const selectedFocusCameraLabel = computed(
+  () =>
+    focusCameraOptions.value.find(
+      (option) => option.value === focusCamera.value
+    )?.label ?? ''
+);
+
+function closeMenus(): void {
+  isLayoutMenuOpen.value = false;
+  isFocusMenuOpen.value = false;
+  isSpeedMenuOpen.value = false;
+}
+
+function selectSpeed(speed: string): void {
+  selectedSpeed.value = speed;
+  emit('changeSpeed', speed);
+  closeMenus();
+}
+
+function selectLayout(value: string): void {
+  selectedLayout.value = value;
+  emit('changeLayout', value);
+  closeMenus();
+}
+
+function selectFocusCamera(value: string): void {
+  focusCamera.value = value;
+  emit('changeFocusCamera', value);
+  closeMenus();
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') closeMenus();
+}
+
+function onDocumentClick(event: MouseEvent): void {
+  const target = event.target as HTMLElement | null;
+  if (!target?.closest('.layout-control')) closeMenus();
+}
+
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick);
+  document.addEventListener('keydown', onKeydown);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', onDocumentClick);
+  document.removeEventListener('keydown', onKeydown);
+});
 
 function onScreenshotClick(): void {
   isExportDropdownOpen.value = false;
@@ -342,45 +402,7 @@ function onExportVideoClick(): void {
   @apply relative flex flex-wrap items-center justify-center gap-2 bg-(--bg-secondary) px-4 py-1.5;
 }
 
-.layout-control-icon,
-.layout-control-label {
-  @apply hidden;
-}
 
-@media only screen and (max-width: 768px) {
-  .controls {
-    @apply gap-1.5 px-2 py-1;
-  }
-
-  .control-group {
-    @apply gap-0.5 px-1 py-0.5;
-  }
-
-  .control-group .control-btn {
-    @apply size-9;
-  }
-
-  .layout-control {
-    @apply relative size-9 min-w-0 justify-center gap-0 overflow-hidden rounded-lg border border-(--border) bg-(--bg-tertiary) p-0 text-(--text-secondary);
-  }
-
-  .layout-control:focus-within {
-    @apply border-(--accent) text-(--accent);
-  }
-
-  .layout-control-icon {
-    @apply pointer-events-none block shrink-0;
-  }
-
-  .layout-control-label {
-    @apply hidden;
-  }
-
-  /* Keep the native picker usable without showing the full-size select. */
-  .layout-select {
-    @apply absolute inset-0 size-full max-w-none cursor-pointer opacity-0;
-  }
-}
 
 .control-btn {
   @apply flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-(--border) bg-(--bg-tertiary) text-(--text-secondary) transition-all duration-200;
@@ -679,35 +701,74 @@ function onExportVideoClick(): void {
   @apply flex shrink-0 items-center gap-2;
 }
 
-.layout-control-icon,
-.layout-control-label {
-  @apply hidden;
+.layout-control {
+  @apply relative;
 }
 
-.speed-label,
 .layout-label {
   @apply font-(family-name:--font-ui) text-xs tracking-wider text-(--text-muted) uppercase;
 }
 
-.speed-select,
-.layout-select {
-  @apply cursor-pointer rounded-md border border-(--border) bg-(--bg-tertiary) px-3 py-2 font-mono text-[0.8rem] text-(--text-primary) outline-none transition-all duration-200;
+/* Layout/speed picker button. Must out-specify
+   `.control-group .control-btn`, which forces a fixed square width. */
+.control-group .control-btn.layout-btn {
+  @apply h-8 w-auto min-w-8 shrink-0 gap-1.5 px-2.5;
 }
 
-.speed-select:hover:not(:disabled),
-.layout-select:hover:not(:disabled) {
-  @apply border-(--border-accent) bg-(--bg-elevated);
+.layout-btn-label {
+  @apply max-w-32 truncate font-(family-name:--font-ui) text-[0.75rem] font-medium;
 }
 
-.speed-select:focus,
-.layout-select:focus {
-  @apply border-(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
+.layout-btn-chevron {
+  @apply opacity-60;
 }
 
-.speed-select:disabled,
-.layout-select:disabled {
-  @apply cursor-not-allowed opacity-25;
+/* Layout/speed popup - matches the export dropdown styling */
+.layout-menu {
+  @apply absolute bottom-full left-0 z-1000 mb-2.5 max-h-[60vh] min-w-56 overflow-y-auto rounded-[10px] border border-(--glass-border) bg-(--glass) py-1 shadow-(--shadow-lg) backdrop-blur-[20px];
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.layout-menu.hidden {
+  @apply hidden;
+}
+
+.speed-menu {
+  @apply min-w-32;
+}
+
+.layout-menu-header {
+  @apply border-b border-(--border) px-3.5 pt-2.5 pb-1.5 text-[0.7rem] tracking-[0.08em] text-(--text-muted) uppercase;
+}
+
+.layout-menu-option {
+  @apply flex w-full cursor-pointer items-center gap-2.5 border-none bg-transparent px-3.5 py-2 text-left font-(family-name:--font-ui) text-[0.85rem] text-(--text-primary) transition-all duration-150;
+}
+
+.layout-menu-option:hover {
+  @apply bg-(--accent-subtle) text-(--accent);
+}
+
+.layout-menu-option.active {
+  @apply bg-(--accent-subtle) text-(--accent);
+}
+
+.layout-menu-icon {
+  @apply shrink-0 opacity-70;
+}
+
+.layout-menu-option.active .layout-menu-icon,
+.layout-menu-option:hover .layout-menu-icon {
+  @apply opacity-100;
+}
+
+.layout-menu-label {
+  @apply flex-1 truncate;
+}
+
+.layout-menu-check {
+  @apply shrink-0;
 }
 
 .loop-control {
@@ -745,5 +806,47 @@ function onExportVideoClick(): void {
 
 .sync-source[data-source="b2"] {
   @apply bg-(--danger) shadow-[0_0_10px_var(--danger-glow)];
+}
+
+@media only screen and (max-width: 768px) {
+  .controls {
+    @apply gap-1.5 px-2 py-1;
+  }
+
+  .control-group {
+    @apply gap-0.5 px-1 py-0.5;
+  }
+
+  .control-group .control-btn {
+    @apply size-9;
+  }
+
+  .control-group .control-btn.layout-btn {
+    @apply h-9 w-auto min-w-9 gap-1 px-2;
+  }
+
+  .layout-control:not(.speed-control) .control-btn.layout-btn {
+    @apply w-9 px-0;
+  }
+
+  /* Keep the current speed visible on mobile; layout/camera stay icon-only. */
+  .layout-btn-label {
+    @apply hidden;
+  }
+
+  .speed-control .layout-btn-label {
+    @apply block max-w-none text-[0.7rem];
+  }
+
+  .layout-btn-chevron {
+    @apply hidden;
+  }
+
+  /* Fixed to the viewport so the popup can't be clipped by the control
+     group or pushed off-screen when the controls wrap. */
+  .layout-menu {
+    @apply fixed inset-x-3 max-h-[60dvh] min-w-0;
+    bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  }
 }
 </style>

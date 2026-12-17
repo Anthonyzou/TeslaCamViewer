@@ -135,7 +135,13 @@ onUnmounted(() => {
 }
 
 .timeline-container {
-  @apply flex-1 overflow-visible px-3 py-1;
+  @apply min-w-0 flex-1 overflow-visible px-3 py-1;
+}
+
+@media only screen and (max-width: 768px) {
+  .timeline-container {
+    @apply px-1.5;
+  }
 }
 
 .timeline {
@@ -182,10 +188,9 @@ onUnmounted(() => {
   /* Disable left transition while dragging */
 }
 
-/* Current time badge floating above the scrubber */
+/* Current time badge floating inside the scrub area, above the scrubber */
 .timeline-time-indicator {
-  @apply pointer-events-none absolute z-20 min-w-13 rounded-md border border-(--border-accent) bg-(--bg-elevated) px-1.5 py-0.5 text-center font-mono text-[0.7rem] font-semibold whitespace-nowrap text-(--accent);
-  bottom: calc(100% + 6px);
+  @apply pointer-events-none absolute top-0.5 z-20 min-w-13 rounded-md border border-(--border-accent) bg-(--bg-elevated) px-1.5 py-0.5 text-center font-mono text-[0.7rem] font-semibold whitespace-nowrap text-(--accent);
   transform: translateX(-50%);
   box-shadow: var(--shadow-sm);
 }
