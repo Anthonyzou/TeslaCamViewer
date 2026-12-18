@@ -1,6 +1,4 @@
 <template>
-  <div v-if="isExportDropdownOpen" class="fixed z-20 min-h-screen min-w-screen"
-    @mousedown="isExportDropdownOpen = false" @click="isExportDropdownOpen = false"></div>
   <div class="controls z-20">
     <!-- Primary Playback Group -->
     <div class="control-group control-group-playback">
@@ -330,6 +328,7 @@ function closeMenus(): void {
   isLayoutMenuOpen.value = false;
   isFocusMenuOpen.value = false;
   isSpeedMenuOpen.value = false;
+  isExportDropdownOpen.value = false;
 }
 
 function selectSpeed(speed: string): void {
@@ -356,7 +355,14 @@ function onKeydown(event: KeyboardEvent): void {
 
 function onDocumentClick(event: MouseEvent): void {
   const target = event.target as HTMLElement | null;
-  if (!target?.closest('.layout-control')) closeMenus();
+  if (!target?.closest('.layout-control')) {
+    isLayoutMenuOpen.value = false;
+    isFocusMenuOpen.value = false;
+    isSpeedMenuOpen.value = false;
+  }
+  if (!target?.closest('#exportDropdown, #exportDropdownBtn')) {
+    isExportDropdownOpen.value = false;
+  }
 }
 
 onMounted(() => {
@@ -843,6 +849,68 @@ function onExportVideoClick(): void {
   .layout-menu {
     @apply fixed inset-x-3 max-h-[60dvh] min-w-0;
     bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  }
+}
+
+@media only screen and (orientation: landscape) and (max-height: 500px) {
+  .controls {
+    @apply h-full flex-col flex-wrap content-center justify-center gap-1 px-1 py-1.5;
+  }
+
+  .control-group {
+    @apply flex-col gap-0.5 px-0.5 py-1;
+  }
+
+  .control-group .control-btn {
+    @apply size-8;
+  }
+
+  .control-group .control-btn.layout-btn {
+    @apply h-8 w-8 min-w-8 gap-0 px-0;
+  }
+
+  .speed-control .control-btn.layout-btn {
+    @apply w-auto min-w-8 px-1;
+  }
+
+  .layout-btn-label {
+    @apply hidden;
+  }
+
+  .speed-control .layout-btn-label {
+    @apply block max-w-none text-[0.75rem] font-semibold tabular-nums;
+  }
+
+  .layout-btn-chevron {
+    @apply hidden;
+  }
+
+  .export-dropdown-container {
+    @apply flex-col;
+  }
+
+  .export-dropdown-container #exportBtn {
+    @apply rounded-lg rounded-b-none;
+  }
+
+  .export-dropdown-container .dropdown-toggle {
+    @apply -mt-px ml-0 h-5 w-8 min-w-0 rounded-lg rounded-t-none p-0;
+  }
+
+  .sync-status {
+    @apply mt-0.5 ml-0;
+  }
+
+  /* Anchor popups to the left of the vertical right bar so they never clip
+     or overflow the short landscape viewport. */
+  .layout-menu,
+  .export-dropdown {
+    @apply fixed inset-x-auto top-auto bottom-3 left-auto mb-0 max-h-[calc(100dvh-1.5rem)] w-56 min-w-0 translate-x-0 overflow-y-auto;
+    right: calc(env(safe-area-inset-right) + 9rem);
+  }
+
+  .speed-menu {
+    @apply w-32;
   }
 }
 </style>

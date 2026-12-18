@@ -87,9 +87,10 @@
 
 <script setup lang="ts">
 import { Cloud, Folder, Plus, RefreshCw, Settings } from '@lucide/vue';
-import { useLocalStorage, useMediaQuery } from '@vueuse/core';
+import { useLocalStorage } from '@vueuse/core';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from '../composables/useI18n.ts';
+import { useLayout } from '../composables/useLayout.ts';
 import type { DriveInfo, TeslaCamEvent } from '../types/index.ts';
 import EventList from './EventList.vue';
 import FilterPanel from './FilterPanel.vue';
@@ -134,7 +135,7 @@ const DEFAULT_WIDTH = 320;
 
 const sidebarWidth = useLocalStorage<number>(STORAGE_KEY, DEFAULT_WIDTH);
 const isResizing = ref(false);
-const isMobile = useMediaQuery('(max-width: 768px)');
+const { isCompactSidebar } = useLayout();
 
 function resetWidth(): void {
   sidebarWidth.value = DEFAULT_WIDTH;
@@ -144,15 +145,16 @@ let startX = 0;
 let startWidth = 0;
 
 const sidebarStyle = computed(() => {
-  if (isMobile.value) return undefined;
+  if (isCompactSidebar.value) return undefined;
   return {
     width: `${sidebarWidth.value}px`,
+    marginLeft: props.isSidebarOpen ? '0px' : `-${sidebarWidth.value}px`,
     transition: isResizing.value ? 'none' : undefined,
   };
 });
 
 function onPointerDown(e: PointerEvent): void {
-  if (isMobile.value || e.button !== 0) return;
+  if (isCompactSidebar.value || e.button !== 0) return;
   const target = e.currentTarget as HTMLElement | null;
   if (!target) return;
 
@@ -237,18 +239,28 @@ onUnmounted(() => {
 
 /* ==================== SIDEBAR ==================== */
 .sidebar {
-  @apply relative flex max-w-150 w-50 flex-col border-r border-(--border);
+  @apply relative flex max-w-150 w-50 shrink-0 flex-col border-r border-(--border);
   background: linear-gradient(180deg,
       var(--bg-secondary) 0%,
       var(--bg-primary) 100%);
+  transition:
+    margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
 }
 
-/* Mobile: off-canvas drawer toggled from the header brand */
-@media only screen and (max-width: 768px) {
+.sidebar:not(.open) {
+  @apply pointer-events-none opacity-0;
+}
+
+/* Mobile & phone landscape: off-canvas drawer toggled from the header brand */
+@media only screen and (max-width: 768px),
+  only screen and (orientation: landscape) and (max-height: 500px) {
   .sidebar {
     @apply fixed top-0 bottom-0 left-0 z-300 w-[min(85vw,20rem)] max-w-none;
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease;
     box-shadow: var(--shadow-lg);
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);

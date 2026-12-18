@@ -139,6 +139,12 @@ const activeConfig: ComputedRef<LayoutConfigSchema | null> = computed(() => {
 // from `activeConfig` so exports and screenshots stay landscape.
 const isMobile = useMediaQuery('(max-width: 768px)');
 
+// Screens where the sidebar should behave as an off-canvas overlay drawer
+// (portrait mobile and short landscape phones).
+const isCompactSidebar = useMediaQuery(
+  '(max-width: 768px), (orientation: landscape) and (max-height: 500px)'
+);
+
 const displayConfig: ComputedRef<LayoutConfigSchema | null> = computed(() => {
   if (!activeConfig.value || !isMobile.value) return activeConfig.value;
   return adaptLayoutForMobile(activeConfig.value, {
@@ -335,6 +341,7 @@ export function useLayout() {
     currentConfig: activeConfig,
     displayConfig,
     isMobile,
+    isCompactSidebar,
     isSidebarOpen,
     focusCamera,
     hiddenCameras,
@@ -346,6 +353,7 @@ export function useLayout() {
     resetLayout: layoutStore.resetLayout,
     toggleCameraHide: layoutStore.toggleCameraHide,
     unhideCamera: layoutStore.unhideCamera,
+    setSidebarOpen: layoutStore.setSidebarOpen,
     toggleSidebar: layoutStore.toggleSidebar,
     closeSidebar: layoutStore.closeSidebar,
     swapCameras: layoutStore.swapCameras,

@@ -1,29 +1,8 @@
 <template>
   <div class="app-container" role="application" aria-label="TeslaCam Viewer Application">
-    <!-- Floating brand / sidebar toggle (mobile only; desktop sidebar is always visible) -->
-    <button v-if="isMobile" type="button" class="header-brand" aria-label="Toggle sidebar menu"
-      :aria-expanded="isSidebarOpen" @click="toggleSidebar">
-      <svg class="brand-icon" width="36" height="36" viewBox="0 0 64 64">
-        <defs>
-          <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" class="brand-gradient-start" />
-            <stop offset="100%" class="brand-gradient-end" />
-          </linearGradient>
-        </defs>
-        <circle cx="32" cy="32" r="30" fill="url(#brandGradient)" opacity="0.15" />
-        <circle cx="32" cy="32" r="30" fill="none" stroke="url(#brandGradient)" stroke-width="2" />
-        <rect x="18" y="24" width="28" height="20" rx="3" fill="#e8eaed" />
-        <circle cx="32" cy="34" r="7" fill="#0a0c12" />
-        <circle cx="32" cy="34" r="4" fill="#161a24" />
-        <circle cx="30" cy="32" r="1.5" class="brand-dot" opacity="0.8" />
-        <circle cx="44" cy="27" r="2" fill="#ff3b3b" />
-        <rect x="30" y="20" width="4" height="4" rx="1" fill="#161a24" />
-      </svg>
-    </button>
-
     <div class="main-content">
-      <!-- Sidebar Overlay for mobile -->
-      <div v-if="isMobile" id="sidebarOverlay" class="sidebar-overlay" :class="{ hidden: !isSidebarOpen }"
+      <!-- Sidebar Overlay for compact/drawer viewports -->
+      <div v-if="isCompactSidebar" id="sidebarOverlay" class="sidebar-overlay" :class="{ open: isSidebarOpen }"
         @click="closeSidebar"></div>
 
       <!-- Sidebar -->
@@ -35,6 +14,27 @@
 
       <!-- Main Video Player Area -->
       <main class="player-area">
+        <!-- Floating brand / sidebar toggle (anchored to player area so it never overlaps the docked sidebar) -->
+        <button type="button" class="header-brand" aria-label="Toggle sidebar menu"
+          :aria-expanded="isSidebarOpen" @click="toggleSidebar">
+          <svg class="brand-icon" width="36" height="36" viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" class="brand-gradient-start" />
+                <stop offset="100%" class="brand-gradient-end" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#brandGradient)" opacity="0.15" />
+            <circle cx="32" cy="32" r="30" fill="none" stroke="url(#brandGradient)" stroke-width="2" />
+            <rect x="18" y="24" width="28" height="20" rx="3" fill="#e8eaed" />
+            <circle cx="32" cy="34" r="7" fill="#0a0c12" />
+            <circle cx="32" cy="34" r="4" fill="#161a24" />
+            <circle cx="30" cy="32" r="1.5" class="brand-dot" opacity="0.8" />
+            <circle cx="44" cy="27" r="2" fill="#ff3b3b" />
+            <rect x="30" y="20" width="4" height="4" rx="1" fill="#161a24" />
+          </svg>
+        </button>
+
         <VideoGrid :hasEvent="hasEvent" :layout="layout" :focusCamera="focusCamera"
           :hasPillarCameras="currentEvent?.hasPillarCameras" :hiddenCameras="hiddenCameras"
           @toggleCameraHide="toggleCameraHide" @unhideCamera="unhideCamera" @togglePlay="togglePlay" />
@@ -147,32 +147,37 @@ const {
   openHelp,
   openSettings,
   toggleCameraHide,
+  setSidebarOpen,
   toggleSidebar,
   closeSidebar,
   isSidebarOpen,
-  isMobile,
+  isCompactSidebar,
   unhideCamera,
 } = useTeslaCam();
 
 import { useKeyboardShortcuts } from '../composables/useKeyboardShortcuts.ts';
 
-watch(isMobile, (mobile) => {
-  if (!mobile) closeSidebar();
-});
+watch(
+  isCompactSidebar,
+  (compact) => {
+    setSidebarOpen(!compact);
+  },
+  { immediate: true }
+);
 
-watch(isSidebarOpen, (open) => {
+watch([isCompactSidebar, isSidebarOpen], ([compact, open]) => {
   if (typeof document !== 'undefined') {
-    document.body.classList.toggle('sidebar-open', open);
+    document.body.classList.toggle('sidebar-open', compact && open);
   }
 });
 
 function onSelectEvent(event: Parameters<typeof selectEvent>[0]): void {
-  if (isMobile.value) closeSidebar();
+  if (isCompactSidebar.value) closeSidebar();
   selectEvent(event);
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && isSidebarOpen.value) {
+  if (event.key === 'Escape' && isCompactSidebar.value && isSidebarOpen.value) {
     closeSidebar();
   }
 }
@@ -213,11 +218,11 @@ useKeyboardShortcuts({
 }
 
 .sidebar-overlay {
-  @apply fixed inset-0 z-250 bg-black/60 backdrop-blur-sm;
+  @apply pointer-events-none fixed inset-0 z-250 bg-black/60 opacity-0 backdrop-blur-sm transition-opacity duration-300 ease-out;
 }
 
-.sidebar-overlay.hidden {
-  @apply pointer-events-none opacity-0;
+.sidebar-overlay.open {
+  @apply pointer-events-auto opacity-100;
 }
 
 .player-container {
@@ -319,6 +324,20 @@ useKeyboardShortcuts({
 @media only screen and (max-width: 768px) {
   .app-action-btn {
     @apply size-9;
+  }
+}
+
+@media only screen and (orientation: landscape) and (max-height: 500px) {
+  .player-area {
+    @apply flex-row;
+  }
+
+  .bottom-bar {
+    @apply h-full shrink-0 flex-row border-t-0 border-l border-(--border);
+  }
+
+  .app-action-btn {
+    @apply size-8;
   }
 }
 </style>

@@ -3,9 +3,9 @@
     <!-- Timeline -->
     <div class="timeline-container">
       <div id="timeline" class="timeline" ref="timelineEl" @mousedown="onTimelineMouseDown">
-        <div id="timelineProgress" class="timeline-progress" :style="{ width: `${progressPercent}%` }"></div>
+        <div id="timelineProgress" class="timeline-progress" :style="progressStyle"></div>
         <div id="timelineScrubber" class="timeline-scrubber" :class="{ dragging: isDragging }"
-          :style="{ left: `${progressPercent}%` }"></div>
+          :style="scrubberStyle"></div>
 
         <!-- Current playback time, following the scrubber -->
         <div v-if="totalDuration > 0" id="timelineTimeIndicator" class="
@@ -26,11 +26,11 @@
           <!-- Clip Boundary Markers -->
           <div v-for="(pct, idx) in clipMarkers" :key="'clip-' + idx" class="
             clip-marker
-          " :style="{ left: pct + '%' }">
+          " :style="getPercentStyle(pct)">
           </div>
 
           <!-- Sentry Trigger Marker -->
-          <div v-if="sentryMarker !== null" class="sentry-trigger-marker" :style="{ left: sentryMarker + '%' }"
+          <div v-if="sentryMarker !== null" class="sentry-trigger-marker" :style="getPercentStyle(sentryMarker)"
             title="Sentry Trigger"></div>
         </div>
 
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core';
 import { computed, onUnmounted, ref } from 'vue';
 import { useClipMarking } from '../composables/useClipMarking';
 import { formatPlaybackTime, useTimeline } from '../composables/useTimeline';
@@ -59,6 +60,9 @@ defineProps<{
 }>();
 
 const timelineEl = ref<HTMLElement | null>(null);
+const isVertical = useMediaQuery(
+  '(orientation: landscape) and (max-height: 500px)'
+);
 
 const {
   currentTime,
@@ -73,35 +77,55 @@ const {
 const currentTimeLabel = computed(() => formatPlaybackTime(currentTime.value));
 const durationLabel = computed(() => formatPlaybackTime(totalDuration.value));
 
+const progressStyle = computed(() =>
+  isVertical.value
+    ? { height: `${progressPercent.value}%` }
+    : { width: `${progressPercent.value}%` }
+);
+
+const scrubberStyle = computed(() =>
+  isVertical.value
+    ? { top: `${progressPercent.value}%` }
+    : { left: `${progressPercent.value}%` }
+);
+
 // Keep the floating label centered on the scrubber without letting it spill
 // past either end of the timeline.
-const timeIndicatorStyle = computed(() => ({
-  left: `clamp(1.75rem, ${progressPercent.value}%, calc(100% - 1.75rem))`,
-}));
+const timeIndicatorStyle = computed(() =>
+  isVertical.value
+    ? { top: `clamp(1rem, ${progressPercent.value}%, calc(100% - 1rem))` }
+    : { left: `clamp(1.75rem, ${progressPercent.value}%, calc(100% - 1.75rem))` }
+);
 
 const { inPoint, outPoint } = useClipMarking(
   () => videoPlayer,
   () => timelineEl.value
 );
 
-function handleSeek(clientX: number) {
+function getPercentStyle(pct: number) {
+  return isVertical.value ? { top: `${pct}%` } : { left: `${pct}%` };
+}
+
+function handleSeek(clientX: number, clientY: number) {
   if (!timelineEl.value || totalDuration.value <= 0) return;
   const rect = timelineEl.value.getBoundingClientRect();
-  const clickX = clientX - rect.left;
-  const pct = Math.max(0, Math.min(1, clickX / rect.width));
+  const ratio = isVertical.value
+    ? (clientY - rect.top) / rect.height
+    : (clientX - rect.left) / rect.width;
+  const pct = Math.max(0, Math.min(1, ratio));
   seekToPercent(pct);
 }
 
 function onTimelineMouseDown(e: MouseEvent) {
   isDragging.value = true;
-  handleSeek(e.clientX);
+  handleSeek(e.clientX, e.clientY);
   window.addEventListener('mousemove', onTimelineMouseMove);
   window.addEventListener('mouseup', onTimelineMouseUp);
 }
 
 function onTimelineMouseMove(e: MouseEvent) {
   if (isDragging.value) {
-    handleSeek(e.clientX);
+    handleSeek(e.clientX, e.clientY);
   }
 }
 
@@ -116,7 +140,7 @@ function onTimelineMouseUp() {
 function getMarkerStyle(time: number) {
   const dur = totalDuration.value || 60;
   const pct = Math.max(0, Math.min(100, (time / dur) * 100));
-  return { left: `${pct}%` };
+  return getPercentStyle(pct);
 }
 
 onUnmounted(() => {
@@ -273,5 +297,78 @@ onUnmounted(() => {
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-top: 8px solid var(--danger);
+}
+
+@media only screen and (orientation: landscape) and (max-height: 500px) {
+  .timeline-row {
+    @apply h-full flex-col;
+  }
+
+  .timeline-container {
+    @apply flex h-full flex-1 flex-col px-1 py-2;
+  }
+
+  .timeline {
+    @apply h-full w-9;
+  }
+
+  .timeline-progress {
+    @apply h-0 w-full rounded-t-md rounded-bl-none transition-[height] duration-150 ease-out;
+    background: linear-gradient(180deg,
+        var(--accent-subtle) 0%,
+        var(--accent) 100%);
+  }
+
+  .timeline-scrubber {
+    @apply top-0 left-1/2;
+    transition:
+      top 0.1s ease-out,
+      transform 0.1s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .timeline-time-indicator {
+    @apply bottom-auto;
+    right: calc(100% + 6px);
+    transform: translateY(-50%);
+  }
+
+  .timeline-duration {
+    @apply top-auto right-auto bottom-1.5 left-1/2 px-1 text-[0.6rem];
+    transform: translateX(-50%);
+  }
+
+  .clip-marker {
+    @apply top-auto -left-1.5 h-px w-[calc(100%+12px)];
+  }
+
+  .sentry-trigger-marker {
+    @apply top-auto -left-2.5 h-1 w-[calc(100%+20px)];
+  }
+
+  .sentry-trigger-marker::before {
+    @apply top-1/2 -left-4;
+    transform: translateY(-50%);
+  }
+
+  .sentry-trigger-marker::after {
+    @apply top-1/2 right-0 bottom-auto left-auto;
+    transform: translateY(-50%);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid var(--danger);
+    border-right: none;
+  }
+
+  .mark-in-marker,
+  .mark-out-marker {
+    @apply top-auto -left-2 h-0.75 w-[calc(100%+16px)];
+  }
+
+  .mark-in-marker .marker-label,
+  .mark-out-marker .marker-label {
+    @apply top-1/2 -left-7;
+    transform: translateY(-50%);
+  }
 }
 </style>
